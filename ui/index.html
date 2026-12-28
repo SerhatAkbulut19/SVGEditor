@@ -13,6 +13,8 @@ header,footer{grid-column:1/-1;padding:0 24px;gap:12px}
 header{border-bottom:1px solid var(--line)}
 footer{border-top:1px solid var(--line);font-size:12px;color:var(--muted);gap:8px}
 footer b{width:7px;height:7px;background:#25bf92;border-radius:50%}
+#livePixel{font:12px Consolas,monospace;white-space:nowrap}
+#livePixel i{display:inline-block;vertical-align:middle;width:16px;height:16px;border-radius:4px;box-shadow:inset 0 0 0 1px #13133340;margin-right:5px}
 .logo{white-space:nowrap;font-size:24px;letter-spacing:-1px;gap:9px;font-weight:700}
 .sep{width:1px;height:25px;background:var(--line);margin:0 10px}
 button,input{font:inherit;color:inherit}
@@ -163,7 +165,7 @@ section{padding:9px 12px}h2{font-size:13px}
 <nav inert>
 <button data-icon="pointer" title="Seç (V)" class="active" id="pointer"></button>
 <button data-icon="hand" title="Kaydır (H)" id="hand"></button>
-<button data-icon="dropper" title="Renk seç (I)" id="pick"></button>
+<button data-icon="dropper" title="Renk seç (I) · Ekrandan al (Alt+X)" id="pick"></button>
 <div class="sep"></div>
 <button data-icon="grid" title="Şeffaf zemini göster" id="grid"></button>
 </nav>
@@ -201,7 +203,7 @@ section{padding:9px 12px}h2{font-size:13px}
 <div id="recent"></div></section>
 </aside>
 <div id="problem" hidden role="alert"><span></span><button title="Kapat">✕</button></div>
-<footer><b></b><span id="status">SVG bekleniyor</span><span class="push" id="dimensions"></span></footer>
+<footer><b></b><span id="status">SVG bekleniyor</span><span id="livePixel" hidden><i></i><span></span></span><span class="push" id="dimensions"></span></footer>
 <script type='text/plain' id='worker-code'>// Bound the amount of work handed to the WebView's XML parser.
 self.onmessage=async ({data:file})=>{
  try{
@@ -675,23 +677,44 @@ function useSample(hex){
  if(!board.hidden&&!manipulation)setHex(hex)
  rememberSample(hex)
 }
+const pixelHex=pixel=>'#'+[0,8,16].map(n=>((pixel>>>n)&255).toString(16).padStart(2,'0')).join('').toUpperCase()
 window.screenSample=pixel=>{
  if(pixel===0xffffffff)return message('Ekran rengi okunamadı')
- useSample('#'+[0,8,16].map(n=>((pixel>>>n)&255).toString(16).padStart(2,'0')).join(''))
+ useSample(pixelHex(pixel))
+}
+let previewId=0
+function updatePreview(){
+ const id=++previewId,preview=$('livePixel')
+ preview.hidden=true
+ if(!window.__TAURI__||mode!=='pick')return
+ async function tick(){
+  if(id!==previewId)return
+  const pixel=await window.__TAURI__.core.invoke('cursor_pixel').catch(()=>null)
+  if(id!==previewId)return
+  preview.hidden=pixel==null
+  if(pixel!=null){
+   const hex=pixelHex(pixel)
+   preview.firstElementChild.style.backgroundColor=hex
+   preview.lastElementChild.textContent=hex
+  }
+  setTimeout(tick,80)
+ }
+ tick()
 }
 renderRecent()
 if(window.__TAURI__){
- window.__TAURI__.core.invoke('picker_available').then(ok=>{
-  $('pickerHint').textContent=ok?'Alt+X · İmlecin altındaki rengi al':'Alt+X kullanılamıyor. Kısayolu kullanan uygulamayı kapatıp editörü yeniden açın.'
+ window.__TAURI__.core.invoke('picker_available').then(([primary,alternate])=>{
+  $('pickerHint').textContent=(primary?'Alt+X':'Alt+X (paylaşımlı)')+(alternate?' veya Ctrl+Alt+X':'')+' · İmlecin altındaki rengi al'
  }).catch(()=>{$('pickerHint').textContent='Alt+X kullanılamıyor'})
 }
 $('sample').onclick=async()=>{if(!window.EyeDropper)return tool('pick')
  try{useSample((await new EyeDropper().open()).sRGBHex)}catch{}}
 function tool(id){
  mode=id;for(const key of ['pointer','hand','pick'])$(key).classList.toggle('active',id===key)
+ updatePreview()
  outline()
  board.firstElementChild.style.cursor=area.style.cursor=id==='hand'?'grab':id==='pick'?'crosshair':'default'
- message(id==='hand'?'Tuvali sürükleyin':id==='pick'?'Çizimden bir renk seçin':'Çizimde bir parça seçin')
+ message(id==='hand'?'Tuvali sürükleyin':id==='pick'?(window.__TAURI__?'Ekrandan al · Alt+X':'Çizimden bir renk seçin'):'Çizimde bir parça seçin')
 }
 for(const id of ['pointer','hand','pick'])$(id).onclick=()=>tool(id)
 function pickPaint(e){

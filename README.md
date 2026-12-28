@@ -23,7 +23,7 @@ Editör açıkken imleci başka bir pencerenin veya masaüstünün üzerine geti
 
 ![Renk geçmişi / Color history](docs/history.png)
 
-Alt+X başka bir uygulamaya atanmışsa o uygulamayı kapatıp editörü yeniden başlatın. Genel kısayol Windows masaüstü sürümünde çalışır.
+Sol damlalığı seçtiğinizde alt çubukta imlecin altındaki ekran renginin canlı HEX değerini görebilirsiniz. Alt+X başka bir uygulamayla paylaşılıyorsa **Ctrl+Alt+X** kısayolunu deneyin. Kullanılabilir kısayollar Renk geçmişi sekmesinde görünür. Genel kısayollar Windows masaüstü sürümünde çalışır.
 
 ## English
 
@@ -42,7 +42,7 @@ With the desktop app running, point at a pixel in any window or on the desktop a
 
 **Renk geçmişi** (Color history) keeps the last 24 distinct samples locally across sessions. Sampling a color again moves it to the top. Click a sample to apply it to the active swatch or, with no drawing open, copy its HEX code.
 
-If another application has registered Alt+X, close it and restart SVG Editor. The global shortcut requires the Windows desktop app.
+Select the left eyedropper to preview the pixel under the cursor as a live HEX value in the status bar. If another app uses Alt+X, try **Ctrl+Alt+X**. The Color history tab lists available shortcuts. Global shortcuts require the Windows desktop app.
 
 ## Kısayollar / Shortcuts
 

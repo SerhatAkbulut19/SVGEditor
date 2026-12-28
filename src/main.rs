@@ -48,24 +48,70 @@ async fn save_svg(window: tauri::WebviewWindow, name: String, svg: String) -> Re
     .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+fn cursor_pixel() -> Option<u32> {
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::{
+            Foundation::POINT,
+            Graphics::Gdi::{GetDC, GetPixel, ReleaseDC},
+            UI::WindowsAndMessaging::GetPhysicalCursorPos,
+        };
+        let mut pos = POINT::default();
+        if GetPhysicalCursorPos(&mut pos) == 0 {
+            return None;
+        }
+        let dc = GetDC(std::ptr::null_mut());
+        if dc.is_null() {
+            return None;
+        }
+        let pixel = GetPixel(dc, pos.x, pos.y);
+        ReleaseDC(std::ptr::null_mut(), dc);
+        (pixel != u32::MAX).then_some(pixel)
+    }
+    #[cfg(not(windows))]
+    None
+}
+
 #[cfg(windows)]
-fn start_picker(window: tauri::WebviewWindow) -> bool {
+fn start_picker(window: tauri::WebviewWindow, alternate: bool) -> bool {
     use std::ptr::null_mut;
-    use windows_sys::Win32::{
-        Foundation::POINT,
-        Graphics::Gdi::{GetDC, GetPixel, ReleaseDC},
-        UI::{
-            Input::KeyboardAndMouse::{
-                RegisterHotKey, UnregisterHotKey, MOD_ALT, MOD_NOREPEAT, VK_X,
-            },
-            WindowsAndMessaging::{GetCursorPos, GetMessageW, MSG, WM_HOTKEY},
+    use windows_sys::Win32::UI::{
+        Input::KeyboardAndMouse::{
+            GetAsyncKeyState, RegisterHotKey, UnregisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT,
+            VK_CONTROL, VK_MENU, VK_SHIFT, VK_X,
         },
+        WindowsAndMessaging::{GetMessageW, MSG, WM_HOTKEY},
     };
     let (tx, rx) = std::sync::mpsc::channel();
     // A thread hotkey needs its own message queue, independent of WebView focus.
     std::thread::spawn(move || unsafe {
-        let registered = RegisterHotKey(null_mut(), 1, MOD_ALT | MOD_NOREPEAT, VK_X as u32) != 0;
-        if tx.send(registered).is_err() || !registered {
+        let modifiers = MOD_ALT | MOD_NOREPEAT | if alternate { MOD_CONTROL } else { 0 };
+        let registered = RegisterHotKey(null_mut(), 1, modifiers, VK_X as u32) != 0;
+        if tx.send(registered).is_err() {
+            return;
+        }
+        let capture = || {
+            let pixel = cursor_pixel().unwrap_or(u32::MAX);
+            window.eval(format!("window.screenSample({pixel})"))
+        };
+        // Another picker can own Alt+X. Observe only this chord without
+        // intercepting it, and sample once per press even if X is held.
+        if !registered {
+            if alternate {
+                return;
+            }
+            let mut pressed = false;
+            loop {
+                let down = |key: u16| GetAsyncKeyState(key as i32) < 0;
+                let alt = down(VK_MENU);
+                let active = alt && down(VK_X) && !down(VK_CONTROL) && !down(VK_SHIFT);
+                if active && !pressed && capture().is_err() {
+                    break;
+                }
+                pressed = active;
+                std::thread::sleep(std::time::Duration::from_millis(if alt { 8 } else { 24 }));
+            }
             return;
         }
         let mut msg = MSG::default();
@@ -73,19 +119,7 @@ fn start_picker(window: tauri::WebviewWindow) -> bool {
             if msg.message != WM_HOTKEY || msg.wParam != 1 {
                 continue;
             }
-            let mut pos = POINT::default();
-            let mut pixel = u32::MAX;
-            if GetCursorPos(&mut pos) != 0 {
-                let dc = GetDC(null_mut());
-                if !dc.is_null() {
-                    pixel = GetPixel(dc, pos.x, pos.y);
-                    ReleaseDC(null_mut(), dc);
-                }
-            }
-            if window
-                .eval(format!("window.screenSample({pixel})"))
-                .is_err()
-            {
+            if capture().is_err() {
                 break;
             }
         }
@@ -95,19 +129,26 @@ fn start_picker(window: tauri::WebviewWindow) -> bool {
 }
 
 #[tauri::command]
-fn picker_available(state: tauri::State<bool>) -> bool {
+fn picker_available(state: tauri::State<(bool, bool)>) -> (bool, bool) {
     *state
 }
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![save_svg, picker_available])
+        .invoke_handler(tauri::generate_handler![
+            save_svg,
+            picker_available,
+            cursor_pixel
+        ])
         .setup(|app| {
             let window = app.get_webview_window("main").unwrap();
             #[cfg(windows)]
-            app.manage(start_picker(window.clone()));
+            app.manage((
+                start_picker(window.clone(), false),
+                start_picker(window.clone(), true),
+            ));
             #[cfg(not(windows))]
-            app.manage(false);
+            app.manage((false, false));
             if let Some(monitor) = window.current_monitor()?.or(window.primary_monitor()?) {
                 let area = monitor.work_area();
                 let outer = window.outer_size()?;
