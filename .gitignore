@@ -1,0 +1,6 @@
+/target/
+/Yedek/
+/node_modules/
+/gen/
+/.playwright-mcp/
+/SVG Editor 2.0.0.exe

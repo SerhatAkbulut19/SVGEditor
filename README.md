@@ -1,0 +1,79 @@
+# SVG Editor 2.0.0
+
+[Türkçe](#türkçe) · [English](#english)
+
+![SVG Editor — Parça düzenleme / Editing a shape](docs/editor.png)
+
+## Türkçe
+
+SVG Editor, Windows'ta SVG çizimlerinin renklerini ve parçalarını düzenlemek için geliştirilmiş bir masaüstü uygulamasıdır. Rust ve Tauri 2 ile çalışır. Arayüz Türkçedir.
+
+### İlk çiziminizi düzenleyin
+
+1. **SVG aç** ile [örnek gün batımı çizimini](docs/sunset.svg) açın veya dosyayı tuvale sürükleyin.
+2. Güneşe tıklayın. **Düzenle** sekmesinden boyutunu, açısını ve konturunu değiştirin. Birden fazla parçayı seçmek için Ctrl tuşunu basılı tutarak tıklayın.
+3. **SVG renkleri** bölümünde değiştirmek istediğiniz rengi seçin. Örneğin laciverti değiştirirseniz dış halka ve alttaki dalga birlikte güncellenir. HEX kodu girebilir, opaklığı ayarlayabilir veya hazır bir palet uygulayabilirsiniz.
+4. **Dışa aktar** ile düzenlediğiniz çizimi SVG olarak kaydedin.
+
+### Ekrandan renk alın
+
+Editör açıkken imleci başka bir pencerenin veya masaüstünün üzerine getirin ve **Alt+X** tuşlarına basın. Renk, açık SVG'de seçili rengin yerine geçer. Önce bir palet toplamak isterseniz SVG açmadan da renk alabilirsiniz.
+
+**Renk geçmişi** son 24 farklı rengi bu bilgisayarda saklar. Aynı rengi yeniden aldığınızda listenin başına taşınır. Bir kutuya tıkladığınızda SVG açıksa renk uygulanır, dosya açık değilse HEX kodu kopyalanır.
+
+![Renk geçmişi / Color history](docs/history.png)
+
+Alt+X başka bir uygulamaya atanmışsa o uygulamayı kapatıp editörü yeniden başlatın. Genel kısayol Windows masaüstü sürümünde çalışır.
+
+## English
+
+SVG Editor is a Windows desktop app for editing SVG shapes and colors. It uses Rust and Tauri 2. The interface is in Turkish.
+
+### Edit the sample drawing
+
+1. Choose **SVG aç** (Open SVG) and open the [sunset example](docs/sunset.svg), or drag the file onto the canvas.
+2. Click the sun. Use **Düzenle** (Edit) to resize it, rotate it or adjust its stroke. Ctrl-click to select multiple shapes.
+3. Choose a swatch under **SVG renkleri** (SVG colors). Changing the navy swatch updates both the outer ring and the bottom wave. Enter a HEX value, adjust opacity or try a preset palette.
+4. Choose **Dışa aktar** (Export) to save the edited SVG.
+
+### Sample colors across windows
+
+With the desktop app running, point at a pixel in any window or on the desktop and press **Alt+X**. The sample replaces the active SVG swatch. To collect a palette without changing a drawing, sample colors before opening a file.
+
+**Renk geçmişi** (Color history) keeps the last 24 distinct samples locally across sessions. Sampling a color again moves it to the top. Click a sample to apply it to the active swatch or, with no drawing open, copy its HEX code.
+
+If another application has registered Alt+X, close it and restart SVG Editor. The global shortcut requires the Windows desktop app.
+
+## Kısayollar / Shortcuts
+
+| Tuş / Key | Türkçe | English |
+| --- | --- | --- |
+| Alt+X | Ekrandan renk al | Sample the pixel under the cursor |
+| V | Parça seç | Select a shape |
+| H | Tuvali kaydır | Pan the canvas |
+| I | Çizimden renk seç | Pick a color from the drawing |
+| Ctrl+Z / Ctrl+Y | Geri al / Yinele | Undo / Redo |
+| Esc | Seçimi kaldır | Clear selection |
+
+## Derleme / Build
+
+Windows için Rust (MSVC), Visual Studio C++ Build Tools ve WebView2 Runtime gerekir. PowerShell'de aşağıdaki komutları çalıştırın.
+
+On Windows, install Rust (MSVC), Visual Studio C++ Build Tools and the WebView2 Runtime. Run these commands in PowerShell.
+
+```powershell
+git clone https://github.com/SerhatAkbulut19/SVGEditor.git
+cd SVGEditor
+cargo build --release --locked
+.\target\release\svg-editor.exe
+```
+
+## Testler / Tests
+
+Arayüz testi için Node.js ve Microsoft Edge gerekir. / The UI test requires Node.js and Microsoft Edge.
+
+```powershell
+cargo test --release --locked
+npm install --no-save --no-package-lock playwright
+node tests/parts.cjs
+```

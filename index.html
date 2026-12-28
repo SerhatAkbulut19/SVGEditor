@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SVG Editor 2.0.0</title>
+<style>
+*{box-sizing:border-box}
+:root{--a:#6848ed;--line:#e5e6ef;--muted:#767c91;--shadow:0 3px 9px #22245409,0 1px 3px #22245408}
+body{margin:0;color:#222438;font:14px "Segoe UI",Arial,sans-serif;height:100dvh;display:grid;grid-template-rows:72px 1fr 34px;grid-template-columns:1fr 340px;overflow:hidden}
+header,footer,button,.row,nav,.float{display:flex;align-items:center}
+header,footer{grid-column:1/-1;padding:0 24px;gap:12px}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);font-size:12px;color:var(--muted);gap:8px}
+footer b{width:7px;height:7px;background:#25bf92;border-radius:50%}
+.logo{white-space:nowrap;font-size:24px;letter-spacing:-1px;gap:9px;font-weight:700}
+.sep{width:1px;height:25px;background:var(--line);margin:0 10px}
+button,input{font:inherit;color:inherit}
+button{background:white;justify-content:center;gap:9px;border:0;cursor:pointer;border-radius:9px;height:38px;padding:0 10px;font-weight:500}
+button:hover{background:#f3f3fa}
+button:disabled{opacity:.35;cursor:default}
+button.active{background:#eeeaff;color:var(--a)}
+.icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.push{margin-left:auto}
+.action{border:1px solid #dddeea;padding:0 16px;font-weight:600;font-size:13px;box-shadow:0 1px 2px #25255508}
+.primary{background:var(--a);border-color:var(--a);color:white}
+.primary:hover{background:#5735dc}
+#filename{min-width:60px;width:16ch;max-width:24vw;border:0;background:none;font-weight:500;outline-color:var(--a)}
+main{position:relative;overflow:hidden;background:radial-gradient(#dadce8 .95px,transparent 1px) center/18px 18px,#f6f7fb;display:grid;place-items:center;touch-action:none}
+.float,nav{position:absolute;background:white;border:1px solid var(--line);padding:5px;border-radius:13px;box-shadow:var(--shadow);color:#52586e;gap:3px}
+nav{left:22px;top:22px;flex-direction:column}
+nav .sep{width:25px;height:1px;margin:5px 0}
+.float{bottom:22px;padding:4px 6px}
+.float button{height:33px}
+.float .sep{margin:0 3px;height:20px}
+#zoom{width:58px;font-size:13px;font-weight:600}
+#board{position:absolute;width:min(512px,70%,calc(100dvh - 306px));background:white;box-shadow:0 5px 22px #262a5810,0 1px 5px #262a5810}
+#board:before{content:attr(data-size);position:absolute;bottom:calc(100% + 9px);color:var(--muted);font-size:12px}
+#board>svg{display:block;width:100%;height:100%;cursor:pointer}
+#problem{position:fixed;z-index:10;top:58px;left:50%;transform:translateX(-50%);max-width:90%;padding:14px;background:#fff2eb;border:1px solid #ed9877;color:#822c11;box-shadow:var(--shadow);border-radius:10px;overflow-wrap:anywhere}
+#problem button{display:inline;height:auto;margin-left:8px;background:transparent}
+#board.grid,.checks{background:repeating-conic-gradient(#e2e3ed 0 25%,white 0 50%) 0/14px 14px}
+aside{border-left:1px solid var(--line);overflow:auto;scrollbar-width:thin}
+section{border-bottom:1px solid var(--line);padding:23px 22px}
+section:last-child{border:0}
+h2{font-size:15px;margin:0;font-weight:600;letter-spacing:-.2px}
+.count{font-size:12px;border-radius:6px;color:#696f84;background:#f2f3f8;padding:2px 7px;margin-left:9px}
+.tiny{height:26px;padding:3px;color:var(--muted)}
+#swatches{display:flex;flex-wrap:wrap;margin-top:17px;gap:8px}
+#swatches button{width:25px;height:25px;padding:0;border-radius:8px;box-shadow:inset 0 0 0 1px #13133314}
+#swatches .selected{outline:2px solid var(--a);outline-offset:2px}
+#square{height:clamp(140px,22vh,200px);border-radius:10px;margin:16px 0 19px;position:relative;cursor:crosshair;touch-action:none;background:linear-gradient(transparent,#000),linear-gradient(90deg,#fff,transparent),var(--h)}
+#handle,.slider i{position:absolute;transform:translate(-50%,-50%);height:16px;width:16px;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px #0006,0 0 1px #0008;pointer-events:none}
+.slider{height:11px;border-radius:10px;position:relative;margin:0 0 17px;touch-action:none;cursor:pointer}
+.slider i{top:50%;width:17px;height:17px}
+#hue{background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,magenta,red)}
+#alpha:before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,transparent,var(--color))}
+.fields{gap:10px;margin-top:22px}
+label{display:flex;align-items:center;border:1px solid #dfe1ec;border-radius:8px;height:38px;padding:0 11px;gap:8px;font-size:13px;color:var(--muted)}
+label:first-child{flex:1}
+label:focus-within{border-color:var(--a)}
+label input{outline:none;border:none;width:64px;color:#282b40;font-weight:500}
+#opacity{width:32px;text-align:right}
+#chip{width:18px;height:18px;border-radius:5px;background:var(--color);box-shadow:inset 0 0 0 1px #0001}
+#palettes{margin-top:12px}
+.palette{width:100%;padding:0 4px;font-size:13px;height:42px;gap:0}
+.palette i{width:21px;height:21px;border-radius:50%;margin-left:-3px;box-shadow:0 0 0 2px white}
+.palette .icon{width:15px;color:#9398ab;margin-left:12px}
+@media(max-height:790px){section{padding:15px 22px}.palette{height:34px}body{grid-template-rows:62px 1fr 30px}#square{height:18vh}#board{width:min(512px,68%,calc(100dvh - 265px))}}
+@media(max-width:850px){body{grid-template-columns:1fr 304px}header{padding:0 12px;gap:6px}#swatches{gap:7px}nav{left:8px;top:8px}#board{left:21%}.action{padding:0 10px}}
+@media(max-width:680px){body{display:block;overflow:auto}header{height:60px}.logo{font-size:19px}header .sep,header .action span,header .fileicon,footer .push{display:none}main{height:420px}aside{border:0}#board{width:min(275px,70%);top:40px}#square{height:170px}.float{bottom:12px}footer{height:34px}}
+@media(min-width:480px){
+body{display:grid;overflow:hidden}
+main{height:auto;min-width:0}
+aside{min-height:0;border-left:1px solid var(--line)}
+#board{top:auto;left:auto;width:min(512px,70%,max(90px,calc(100dvh - 270px)))}
+}
+@media(min-width:480px) and (max-width:900px), (min-width:480px) and (max-height:570px){
+body{grid-template-columns:1fr clamp(210px,32vw,282px);grid-template-rows:48px 1fr 24px;font-size:12px}
+header,footer{height:auto;padding:0 12px;gap:6px}
+.logo{font-size:18px;gap:5px}.logo svg{width:24px}
+header .sep{margin:0 4px}
+.action{height:31px;font-size:12px;padding:0 9px}
+nav{top:9px;left:9px;padding:3px}
+nav button,.float button{height:27px;padding:0 5px}
+.icon{width:16px;height:16px}
+.float{bottom:8px;padding:2px;gap:1px}
+#zoom{width:44px;font-size:11px}
+#board{width:min(64%,max(72px,calc(100dvh - 180px)));margin-left:28px}
+section{padding:9px 12px}h2{font-size:13px}
+#swatches{gap:5px;margin-top:8px}
+#swatches button{width:calc((100% - 40px)/9);height:auto;aspect-ratio:1;border-radius:5px}
+#square{height:clamp(65px,22vh,155px);margin:6px 0 13px}
+.slider{margin-bottom:12px;height:8px}.slider i,#handle{width:13px;height:13px}
+.fields{margin-top:14px;gap:5px}label{height:29px;gap:3px;padding:0 5px;font-size:12px}
+#chip{width:13px;height:13px}#hex{width:54px}#opacity{width:26px}
+#palettes{margin-top:4px}.palette{height:29px;font-size:12px}.palette i{width:17px;height:17px}
+}
+#empty{text-align:center;color:var(--muted);font-size:13px}
+#choose{margin:auto;height:38px;padding:0 20px}
+[inert]{opacity:.42}
+#sideTabs{position:sticky;top:0;background:white;z-index:4;padding:6px;gap:4px;border-bottom:1px solid var(--line)}
+#sideTabs button{flex:1 0 auto;font-size:12px;height:32px;padding:0 5px;gap:5px}
+#lastColor,#recent i{width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px #13133330}
+#recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-top:12px}
+#recent button{justify-content:flex-start;font:12px Consolas,monospace;border:1px solid var(--line);padding:0 7px}
+#recent i{width:23px;height:23px}
+#pickerHint{font-size:12px;color:var(--muted);margin-top:5px}
+#historySection{padding-block:12px}
+#editPanel[inert] #square{background:#e7e8f0}
+#editPanel[inert] #handle,#editPanel[inert] .slider i{display:none}
+#outline{position:absolute;pointer-events:none;border:1.5px solid var(--a);box-shadow:0 0 0 1px #ffffffaa}
+#outline button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);padding:0;background:white;border:2px solid var(--a);color:var(--a);box-shadow:0 1px 3px #24165030;width:12px;height:12px;border-radius:3px}
+#outline button:before{content:'';position:absolute;inset:-5px}
+#outline button:hover,#outline button:active{background:var(--a);color:white}
+#outline [data-action=scale]{cursor:nwse-resize}
+#outline [data-action=scale]:nth-child(2),#outline [data-action=scale]:nth-child(3){cursor:nesw-resize}
+#outline [data-action=rotate]{left:50%;top:-32px;width:28px;height:28px;border-radius:50%;cursor:grab}
+#outline [data-action=rotate] .icon{width:20px;height:20px;stroke-width:2}
+#turnArrows{position:absolute;left:50%;top:-32px;transform:translate(-50%,-50%);width:106px;height:32px;fill:none;stroke:var(--a);stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5;filter:drop-shadow(0 0 2px white);opacity:0}
+#outline.below #turnArrows{top:calc(100% + 32px);transform:translate(-50%,-50%) rotate(180deg)}
+#outline [data-action=rotate]:hover + #turnArrows,#workspace.rotating #turnArrows{opacity:1}
+#workspace.rotating [data-action=rotate]{background:var(--a);color:white}
+#turnAngle{position:absolute;pointer-events:none;background:#362676;color:white;padding:5px 10px;border-radius:7px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:var(--shadow);z-index:2}
+#outline [data-action=rotate]:after{content:'';position:absolute;top:100%;width:1px;height:20px;background:var(--a)}
+#outline.below [data-action=rotate]{top:calc(100% + 32px)}
+#outline.below [data-action=rotate]:after{top:auto;bottom:100%}
+#outline [data-action=move]{left:100%;top:50%;margin-left:19px;width:22px;height:22px;border-radius:50%;cursor:move;opacity:.85}
+#outline .icon{width:15px;height:15px;pointer-events:none}
+#workspace.editing{user-select:none;cursor:grabbing}
+#workspace.editing #board>svg{cursor:inherit!important}
+#measure{position:fixed;width:0;height:0;visibility:hidden;pointer-events:none}
+#parts{width:100%;margin:10px 0 5px;border:1px solid #dfe1ec;border-radius:8px;padding:7px;color:inherit;background:white;font:inherit}
+#partHint{font-size:11px;color:#656b80}
+.adjust,.strokeRow{margin-top:9px;font-size:12px;gap:7px}
+.adjust{display:grid;align-items:center;grid-template-columns:48px 1fr 76px}
+.adjust>input{min-width:0;width:100%;accent-color:var(--a)}
+#controls label{padding:0 5px;gap:1px;height:31px}
+#controls label input{width:100%;min-width:0;padding:0}
+#ink{width:34px;height:31px;padding:1px;border:1px solid var(--line);border-radius:6px;background:white;cursor:pointer}
+.strokeRow label{width:76px}
+@media(max-width:760px){.adjust{grid-template-columns:44px 1fr 65px}.strokeRow{gap:4px}}
+</style>
+<header>
+<div class="logo row"><svg width="33" height="33" viewBox="0 0 36 36"><path fill="#6745ef" d="M15 4Q18 -1 21 4L35 32H25L18 17 11 32H1Z"/><path fill="#a99aff" d="M18 17L25 32H11Z"/><path fill="white" d="M18 24L22 32H14Z"/></svg>SVG Editor <span class="count" style="margin:0;letter-spacing:0">2.0.0</span></div>
+<div class="sep"></div><span class="row fileicon" style="color:#80869b" data-icon="file"></span><input id="filename" aria-label="Dosya adı" value="Dosya seçilmedi" disabled>
+<button class="push action" data-icon="folder" id="openFile" title="SVG aç"><span>SVG aç</span></button>
+<button class="action primary" data-icon="download" id="save" disabled title="Dışa aktar"><span>Dışa aktar</span></button>
+<input hidden type="file" accept=".svg,image/svg+xml" id="file">
+</header>
+<main id="workspace">
+<div id="board" hidden></div>
+<div id="outline" hidden>
+<button data-action="scale" style="top:0;left:0" title="Orantılı boyutlandır"></button>
+<button data-action="scale" style="top:0;left:100%" title="Orantılı boyutlandır"></button>
+<button data-action="scale" style="top:100%;left:0" title="Orantılı boyutlandır"></button>
+<button data-action="scale" style="top:100%;left:100%" title="Orantılı boyutlandır"></button>
+<button data-action="rotate" data-icon="rotate" title="Döndür · Shift ile 15°"></button>
+<svg id="turnArrows" viewBox="0 0 106 32" aria-hidden="true"><path d="M32 16Q18 17 5 27L7 17M5 27L15 28M74 16Q88 17 101 27L99 17M101 27L91 28"/></svg>
+<button data-action="move" data-icon="move" title="Taşı"></button>
+</div><span id="turnAngle" hidden></span><svg id="measure" aria-hidden="true"></svg>
+<div id="empty"><button class="action primary" data-icon="folder" id="choose">SVG aç</button><p>veya SVG dosyasını buraya sürükleyin</p></div>
+<nav inert>
+<button data-icon="pointer" title="Seç (V)" class="active" id="pointer"></button>
+<button data-icon="hand" title="Kaydır (H)" id="hand"></button>
+<button data-icon="dropper" title="Renk seç (I)" id="pick"></button>
+<div class="sep"></div>
+<button data-icon="grid" title="Şeffaf zemini göster" id="grid"></button>
+</nav>
+<div class="float" inert>
+<button data-icon="undo" id="undo" title="Geri al"></button><button data-icon="redo" id="redo" title="Yinele"></button><div class="sep"></div>
+<button data-icon="minus" id="minus" title="Uzaklaştır"></button><button id="zoom" title="Sıfırla">100%</button><button data-icon="plus" id="plus" title="Yakınlaştır"></button><div class="sep"></div><button data-icon="fit" id="fit" title="Ekrana sığdır"></button>
+</div>
+</main>
+<aside>
+<div class="row" id="sideTabs" role="tablist" aria-label="Yan menü">
+<button id="editTab" class="active" role="tab" aria-selected="true" aria-controls="editPanel">Düzenle</button>
+<button id="historyTab" role="tab" aria-selected="false" aria-controls="historySection" tabindex="-1" title="Alt+X ile ekrandan renk al"><i id="lastColor" hidden></i>Renk geçmişi</button>
+</div>
+<div id="editPanel" role="tabpanel" aria-labelledby="editTab" inert>
+<section id="properties">
+<div class="row"><h2>Parçalar</h2><span class="count" id="partCount">0</span></div>
+<select id="parts" aria-label="Parça seç"><option>Parça seçin…</option></select>
+<div id="partHint">Seçmek için çizime tıklayın</div>
+<div id="controls" hidden>
+<div class="adjust">Boyut<input type="range" id="scaleRange" min="1" max="400" aria-label="Boyut"><label><input id="scale" type="number" min="1" max="10000" step="any" aria-label="Boyut yüzdesi">%</label></div>
+<div class="adjust">Döndür<input type="range" id="angleRange" min="-180" max="180" aria-label="Döndür"><label><input id="angle" type="number" min="-360" max="360" step="any" aria-label="Derece">°</label></div>
+<div class="row strokeRow">Kontur<input type="color" id="ink" title="Kontur rengi"><label><input type="number" id="weight" min="0" step="0.1" title="Kontur kalınlığı" aria-label="Kontur kalınlığı"></label>
+<button id="clearPart" class="tiny push" title="Seçilen parçayı sıfırla" data-icon="reset"></button></div>
+</div></section>
+<section><div class="row"><h2>SVG renkleri</h2><span class="count" id="count">0</span><button class="push tiny" id="reset" title="Orijinal renklere dön" data-icon="reset"></button></div><div id="swatches"></div></section>
+<section><div class="row"><h2>Renk düzenle</h2><button class="push tiny" id="sample" title="Ekrandan renk al" data-icon="dropper"></button></div>
+<div id="square"><i id="handle"></i></div><div class="slider" id="hue"><i></i></div><div class="slider checks" id="alpha"><i></i></div>
+<div class="fields row"><label><span id="chip"></span>#<input id="hex" maxlength="6" aria-label="Hex"><button class="tiny push" id="copy" data-icon="copy" title="Renk kodunu kopyala"></button></label><label><input id="opacity" inputmode="numeric" maxlength="3" aria-label="Opaklık">%</label></div>
+</section>
+<section><div class="row"><h2>Hazır paletler</h2><button class="tiny push" id="shuffle" data-icon="shuffle" title="Paletleri karıştır"></button></div><div id="palettes"></div></section>
+</div>
+<section id="historySection" role="tabpanel" aria-labelledby="historyTab" hidden>
+<div class="row"><h2>Alınan renkler</h2><span class="push count" id="recentCount"></span></div>
+<div id="pickerHint">Ekrandan renk almak için damlalığı kullanın</div>
+<div id="recent"></div></section>
+</aside>
+<div id="problem" hidden role="alert"><span></span><button title="Kapat">✕</button></div>
+<footer><b></b><span id="status">SVG bekleniyor</span><span class="push" id="dimensions"></span></footer>
+<script type='text/plain' id='worker-code'>// Bound the amount of work handed to the WebView's XML parser.
+self.onmessage=async ({data:file})=>{
+ try{
+  if(file.size>2*1024*1024)throw Error('SVG boyutu 2 MB sınırını aşıyor')
+  const text=(await file.text()).replace(/<!DOCTYPE\s+svg\b[^\[>]*>/i,'')
+  if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('DTD içeren SVG desteklenmiyor')
+  const tags=text.match(/<[a-z]/gi)||[]
+  if(tags.length>3000)throw Error('Bu çizim 3000 öğe sınırını aşıyor')
+  const colors=new Set(text.match(/(?:fill|stroke)\s*=\s*["'][^"']*["']/gi))
+  if(colors.size>512)throw Error('Bu çizimde çok fazla renk var')
+  postMessage({text})
+ }catch(e){postMessage({error:e.message})}
+}
+</script><script>
+const $=id=>document.getElementById(id),board=$('board'),area=$('workspace')
+const icons={
+rotate:'M2 16Q12 2 22 16M2 10V16H8M16 16H22V10',
+move:'M12 2V22M2 12H22M9 5L12 2L15 5M9 19L12 22L15 19M5 9L2 12L5 15M19 9L22 12L19 15',
+file:'M6 2H14L20 8V20Q20 22 18 22H6Q4 22 4 20V4Q4 2 6 2M14 2V8H20M8 13H16M8 17H14',
+folder:'M3 18V6Q3 4 5 4H10L13 7H19Q21 7 21 9M3 19L6 11H23L20 20H4Z',
+download:'M12 3V15M7 10L12 15 17 10M4 15V20H20V15',
+pointer:'M4 3L20 10 13 13 10 20Z',
+hand:'M7 12V6A1.7 1.7 0 0 1 10.4 6V11V3.8A1.7 1.7 0 0 1 13.8 3.8V11V5A1.7 1.7 0 0 1 17.2 5V11V8A1.7 1.7 0 0 1 20.6 8V14Q20 22 13 22Q9 22 6 18L2.5 12Q2 9 5 10Z',
+dropper:'M14 6L17 3A2.83 2.83 0 0 1 21 7L18 10M11 4L20 13M13 6L4 15V18L2 21 6 20H9L18 11',
+grid:'M3 3H21V21H3ZM3 9H21M3 15H21M9 3V21M15 3V21',
+undo:'M9 5L4 10 9 15M4 10H15A5 5 0 0 1 15 20H11',
+redo:'M15 5L20 10 15 15M20 10H9A5 5 0 0 0 9 20H13',
+minus:'M5 12H19',plus:'M5 12H19M12 5V19',
+fit:'M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15',
+reset:'M3 4V10H9M3 10A9 9 0 1 1 4 17',
+copy:'M9 9H21V21H9ZM5 15H3V3H15V5',
+shuffle:'M3 6H6C11 6 13 18 18 18H21M18 15L21 18 18 21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6 18 9',
+right:'M9 5L16 12 9 19'}
+const icon=k=>'<svg class="icon" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
+let colors,refs,index,initial,past,future,h,s,v,z=1,x=0,y=0,mode='pointer',drag
+const message=t=>$('status').textContent=t,clamp=n=>Math.max(0,Math.min(1,n))
+const ctx=document.createElement('canvas').getContext('2d')
+function normalize(c){
+ if(/^#[0-9a-f]{8}$/i.test(c))return c.toUpperCase()
+ if(!c||!CSS.supports('color',c)||/var\(|currentcolor|inherit/i.test(c))return
+ ctx.fillStyle=c
+ if(/^#[\da-f]{6}$/i.test(ctx.fillStyle))return ctx.fillStyle.toUpperCase()
+}
+// Convert relative path commands to absolute coordinates before editing a contour.
+// Keeping every contour in the fill path preserves holes and winding rules.
+function contours(d){
+ const number=/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/iy
+ const lengths={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0}
+ let i=0,x=0,y=0,mx=0,my=0,cmd,part
+ const result=[]
+ function skip(){while(i<d.length&&/[\s,]/.test(d[i]))i++}
+ while(i<d.length){
+  skip()
+  if(i===d.length)break
+  if(/[a-z]/i.test(d[i]))cmd=d[i++]
+  if(!cmd)return []
+  let op=cmd.toUpperCase()
+  if(!(op in lengths))return []
+  const a=[],rel=op!==cmd
+  for(let j=0;j<lengths[op];j++){
+   skip()
+   if(op==='A'&&(j===3||j===4)&&/[01]/.test(d[i])){a.push(+d[i++]);continue}
+   number.lastIndex=i
+   const match=number.exec(d)
+   if(!match||!Number.isFinite(+match[0]))return []
+   i=number.lastIndex;a.push(+match[0])
+  }
+  if(op==='Z'){x=mx;y=my;cmd=null}
+  else{
+   if(rel){
+    if(op==='H')a[0]+=x
+    else if(op==='V')a[0]+=y
+    else for(let j=op==='A'?5:0;j<a.length;j++)a[j]+=(a.length-j)%2?y:x
+   }
+   if(op==='H'){op='L';a.push(y)}
+   if(op==='V'){op='L';a.unshift(x)}
+   x=a.at(-2);y=a.at(-1)
+   if(op==='M'){
+    if(result.length>=512)return []
+    result.push(part=[]);mx=x;my=y;cmd=rel?'l':'L'
+   }
+  }
+  if(!part)return []
+  part.push([op,a])
+ }
+ return result
+}
+function pathData(commands,m){
+ return commands.map(([op,values])=>{
+  if(!m)return op+values.join(' ')
+  const a=values.slice()
+  if(op==='A'){
+   const scale=Math.hypot(m.a,m.b)
+   a[0]*=scale;a[1]*=scale;a[2]+=Math.atan2(m.b,m.a)*180/Math.PI
+  }
+  for(let j=op==='A'?5:0;j<a.length;j+=2){
+   const p=new DOMPoint(a[j],a[j+1]).matrixTransform(m)
+   a[j]=p.x;a[j+1]=p.y
+  }
+  return op+a.map(n=>+n.toFixed(9)).join(' ')
+ }).join('')
+}
+let shapes=[],parts=[],chosen=[],edits={},baseline=[],center,gesture
+const attr=(el,key,value)=>value==null?el.removeAttribute(key):el.setAttribute(key,value)
+const matrixFor=p=>new DOMMatrix(edits[p.id]?.matrix)
+function hitPart(e,target=e.target){
+ let hit
+ for(const shape of shapes){
+  const {el,children,extra}=shape
+  if(!children.length){
+   if(el.contains(target))hit=shape.main
+   continue
+  }
+  const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse())
+  let best=Infinity
+  children.forEach((p,i)=>{
+   const line=extra[i]||el
+   const style=getComputedStyle(line)
+   p.node.style.strokeWidth=style.strokeWidth
+   p.node.style.strokeLinecap=style.strokeLinecap
+   if((style.stroke!=='none'&&p.node.isPointInStroke(local))||
+      (getComputedStyle(el).fill!=='none'&&p.node.isPointInFill(local))){
+    const b=p.node.getBBox(),size=b.width*b.height
+    if(size<=best){hit=p;best=size}
+   }
+  })
+ }
+ return hit
+}
+function initParts(svg){
+ shapes=[];parts=[];edits={};chosen=[];gesture=null
+ $('measure').replaceChildren()
+ const menu=$('parts')
+ menu.replaceChildren(new Option('Parça seçin…',''))
+ const names={path:'Yol',circle:'Daire',ellipse:'Elips',rect:'Dikdörtgen',polygon:'Çokgen',polyline:'Kırık çizgi',line:'Çizgi',text:'Metin',use:'Örnek'}
+ for(const el of svg.querySelectorAll(Object.keys(names).join(','))){
+  if(el.closest('defs,clipPath,mask,pattern,marker,symbol'))continue
+  const shape={el,children:[],extra:[],base:{}}
+  for(const key of ['transform','stroke','stroke-width','d'])shape.base[key]=el.getAttribute(key)
+  shapes.push(shape)
+  function add(label,node,commands){
+   const p={id:parts.length,label,shape,node,commands}
+   parts.push(p);menu.add(new Option(label,p.id))
+   return p
+  }
+  const label=names[el.localName]+' '+shapes.length
+  shape.main=add(label,el)
+  if(el.localName==='path'){
+   const paths=contours(shape.base.d||'')
+   if(paths.length>1&&parts.length+paths.length<=6000)paths.forEach((commands,i)=>{
+    const node=document.createElementNS(svg.namespaceURI,'path')
+    node.setAttribute('d',pathData(commands))
+    $('measure').append(node)
+    shape.children.push(add(label+' · Alt yol '+(i+1),node,commands))
+   })
+  }
+ }
+ $('partCount').textContent=parts.length
+ choose([])
+}
+function strokeAttrs(el,state){
+ if(state?.color)attr(el,'stroke',state.color)
+ if(state?.width!=null)attr(el,'stroke-width',state.width)
+}
+function paintParts(){
+ for(const shape of shapes){
+  const {el,base,main,children,extra}=shape
+  extra.forEach(n=>n.remove());extra.length=0
+  const state=edits[main.id]
+  attr(el,'transform',state?.matrix?(base.transform||'')+' matrix('+state.matrix.join(' ')+')':base.transform)
+  attr(el,'stroke',base.stroke)
+  attr(el,'stroke-width',base['stroke-width'])
+  strokeAttrs(el,state)
+  if(!children.length)continue
+  const split=children.some(p=>edits[p.id]?.color||edits[p.id]?.width!=null)
+  const data=children.map(p=>{
+   const d=pathData(p.commands,edits[p.id]?.matrix&&matrixFor(p))
+   attr(p.node,'d',d)
+   return d
+  })
+  attr(el,'d',children.some(p=>edits[p.id]?.matrix)?data.join(''):base.d)
+  if(split){
+   // Stroke each contour separately while the original path supplies the fill.
+   children.forEach((p,i)=>{
+    const line=el.cloneNode(false)
+    line.removeAttribute('id');line.removeAttribute('style')
+    attr(line,'fill','none');attr(line,'d',data[i]);strokeAttrs(line,edits[p.id])
+    extra.push(line)
+   })
+   attr(el,'stroke','none');el.after(...extra)
+  }
+ }
+ outline()
+}
+function bounds(p){
+ const r=p.node.getBBox(),m=p.shape.el.getScreenCTM()
+ const points=[r.x,r.x+r.width].flatMap(x=>[r.y,r.y+r.height].map(y=>new DOMPoint(x,y).matrixTransform(m)))
+ return points
+}
+function extent(){
+ const points=chosen.flatMap(bounds),xs=points.map(p=>p.x),ys=points.map(p=>p.y)
+ return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]
+}
+let frame,editSequence=0
+function parentScreen(p){
+ const screen=DOMMatrix.fromMatrix(p.shape.el.getScreenCTM())
+ return p.commands?screen:screen.multiply(matrixFor(p).inverse())
+}
+function outline(){
+ const box=$('outline')
+ box.hidden=!chosen.length||mode!=='pointer'
+ if(box.hidden||!frame)return
+ // Rotate the original bounds about the artwork pivot. Measuring the rotated
+ // path again would expand the frame and leave its edges parallel to the page.
+ const view=parentScreen(chosen[0]).multiply(baseline[0].screen.inverse())
+ const pivot=center.matrixTransform(view),a=area.getBoundingClientRect()
+ const scale=board.getBoundingClientRect().width*frame.scale/100
+ const w=Math.max(28,frame.width*scale+8),height=Math.max(28,frame.height*scale+8)
+ const left=pivot.x-a.left,top=pivot.y-a.top
+ const angle=frame.angle
+ if(!area.classList.contains('rotating')){
+  const rad=angle*Math.PI/180
+  const dx=Math.sin(rad)*(height/2+32),dy=-Math.cos(rad)*(height/2+32)
+  const fits=(x,y)=>x>15&&y>15&&x<a.width-15&&y<a.height-15
+  box.classList.toggle('below',!fits(left+dx,top+dy)&&fits(left-dx,top-dy))
+ }
+ Object.assign(box.style,{left:left-w/2+'px',top:top-height/2+'px',width:w+'px',height:height+'px',transform:'rotate('+angle+'deg)'})
+ const cursors=['nwse','ns','nesw','ew']
+ box.querySelectorAll('[data-action=scale]').forEach((button,i)=>{
+  button.style.cursor=cursors[(Math.round(angle/45)+12+(i===1||i===2?2:0))%4]+'-resize'
+ })
+}
+function choose(list){
+ chosen=list;gesture=null
+ $('parts').value=list.length?list.at(-1).id:''
+ $('controls').hidden=!list.length
+ $('partHint').textContent=list.length>1?list.length+' parça birlikte düzenleniyor':list.length?'Birden fazla parça için Ctrl + tıklama':'Çizime tıklayın veya listeden bir parça seçin'
+ if(!list.length){frame=null;outline();return}
+ const [l,t,r,b]=extent()
+ center=new DOMPoint((l+r)/2,(t+b)/2)
+ baseline=list.map(p=>({m:matrixFor(p),screen:parentScreen(p)}))
+ const previous=edits[list[0].id]?.selection
+ const width=board.getBoundingClientRect().width
+ frame={width:(r-l)/width,height:(b-t)/width,scale:100,angle:0}
+ if(previous?.count===list.length&&list.every(p=>edits[p.id]?.selection?.key===previous.key)){
+  frame={...previous.frame}
+  center=new DOMPoint(...previous.pivot).matrixTransform(baseline[0].screen)
+  list.forEach((p,i)=>baseline[i].m=new DOMMatrix(edits[p.id].selection.base))
+ }
+ for(const id of ['scale','angle'])$(id).value=$(id+'Range').value=frame[id]
+ outline()
+ const p=list.at(-1),el=p.shape.extra[p.shape.children.indexOf(p)]||p.shape.el
+ const style=getComputedStyle(el)
+ $('weight').value=style.stroke==='none'?0:parseFloat(style.strokeWidth)||0
+ $('ink').value=normalize(style.stroke)?.slice(0,7)||'#000000'
+}
+function pickPart(p,multi){
+ if(!p)return choose([])
+ let list=multi?chosen.filter(q=>q.shape!==p.shape||(q.commands&&p.commands)):[]
+ if(multi&&chosen.includes(p))list=list.filter(q=>q!==p)
+ else list.push(p)
+ choose(list)
+ if(list.length)message(list.length>1?list.length+' parça seçildi':p.label+' seçildi')
+}
+$('parts').onchange=e=>pickPart(parts[e.target.value],false)
+function resizeParts(){
+ const scale=+$('scale').value/100,angle=+$('angle').value
+ frame={...frame,scale:scale*100,angle}
+ const key=++editSequence
+ const delta=new DOMMatrix().translate(center.x,center.y).rotate(angle).scale(scale).translate(-center.x,-center.y)
+ chosen.forEach((p,i)=>{
+  const {screen,m}=baseline[i]
+  const next=screen.inverse().multiply(delta).multiply(screen).multiply(m)
+  if(!Number.isFinite(next.a))return
+  const state=edits[p.id]??={}
+  const values=matrix=>['a','b','c','d','e','f'].map(k=>matrix[k])
+  state.matrix=values(next)
+  const pivot=center.matrixTransform(screen.inverse())
+  state.selection={key,count:chosen.length,base:values(m),pivot:[pivot.x,pivot.y],frame}
+ })
+}
+function bindPart(id,apply){
+ const input=$(id)
+ input.oninput=()=>{
+  if(!chosen.length||!input.value||!input.validity.valid)return
+  if(gesture!==id){record();gesture=id}
+  apply(input.value);paintParts();historyButtons()
+ }
+ input.onchange=input.onblur=()=>{gesture=null;if(!input.value||!input.validity.valid)choose(chosen)}
+}
+for(const key of ['scale','angle']){
+ bindPart(key,val=>{$(key+'Range').value=val;resizeParts()})
+ bindPart(key+'Range',val=>{$(key).value=val;resizeParts()})
+}
+bindPart('weight',val=>chosen.forEach(p=>{
+ const state=edits[p.id]??={}
+ state.width=+val
+ const line=p.shape.extra[p.shape.children.indexOf(p)]||p.shape.el
+ if(getComputedStyle(line).stroke==='none')state.color=$('ink').value
+}))
+bindPart('ink',val=>{
+ if(!+$('weight').value)$('weight').value=1
+ for(const p of chosen)Object.assign(edits[p.id]??={},{color:val,width:+$('weight').value})
+})
+$('clearPart').onclick=()=>{
+ record()
+ for(const p of chosen)delete edits[p.id]
+ paintParts();choose(chosen);historyButtons()
+}
+new ResizeObserver(outline).observe(board)
+
+function load(svg,name){
+ const groups=new Map()
+ for(const el of [svg,...svg.querySelectorAll('*')]){
+ for(const key of ['fill','stroke','stop-color']){
+ const c=normalize(el.getAttribute(key))
+ if(!c)continue
+ if(!groups.has(c))groups.set(c,[])
+ groups.get(c).push([el,key])
+ }}
+ if(!groups.size)groups.set('#000000',[])
+ if(groups.size>1024)throw Error('1024 farklı renk sınırı aşıldı.')
+ built=[]
+ refs=[...groups.values()]
+ colors=[...groups.keys()].map(code=>({hex:code.slice(0,7),a:code.length===9?Math.round(parseInt(code.slice(7),16)*100/255):100}))
+ initial=JSON.stringify(colors);past=[];future=[];index=0
+ board.replaceChildren(svg)
+
+ $('empty').hidden=true
+ board.hidden=false;renderRecent()
+ $('filename').disabled=$('save').disabled=false
+ for(const el of document.querySelectorAll('nav,#editPanel,.float'))el.inert=false
+ $('filename').value=name
+ const box=svg.viewBox.baseVal,w=box.width||parseFloat(svg.getAttribute('width'))||512,ht=box.height||parseFloat(svg.getAttribute('height'))||512
+ if(!box.width||!box.height)svg.setAttribute('viewBox','0 0 '+w+' '+ht)
+ board.style.aspectRatio=w+'/'+ht
+ board.style.maxWidth='calc('+Math.min(w/ht,1)*100+'% )'
+ board.dataset.size=Math.round(w)+' × '+Math.round(ht)
+ $('dimensions').textContent=board.dataset.size+' px'
+ $('count').textContent=colors.length
+ $('swatches').replaceChildren(...colors.map((_,i)=>{
+ const b=document.createElement('button');b.onclick=()=>select(i);return b
+ }))
+ initParts(svg);fit();if(preferredZoom)zoom(preferredZoom);select(0);message('SVG yüklendi')
+}
+function select(i){
+ index=i
+ const [r,g,b]=colors[i].hex.slice(1).match(/../g).map(t=>parseInt(t,16)/255)
+ v=Math.max(r,g,b);const d=v-Math.min(r,g,b)
+ s=v?d/v:0;h=d?((v===r?(g-b)/d:v===g?2+(b-r)/d:4+(r-g)/d)+6)%6/6:0
+ render()
+}
+function render(){
+ const {hex,a}=colors[index]
+ colors.forEach((c,i)=>{
+ const value=c.hex+(c.a===100?'':Math.round(c.a*255/100).toString(16).padStart(2,'0'))
+ if(built[i]!==value){
+ for(const [el,key] of refs[i]){
+  el.setAttribute(key,value)
+  if(key==='stroke'){
+   const shape=shapes.find(s=>s.el===el)
+   if(shape)shape.base.stroke=value
+  }
+ }
+ built[i]=value
+ }
+ const b=$('swatches').children[i]
+ b.style.backgroundColor=value;b.title=c.hex;b.classList.toggle('selected',i===index)
+ })
+ document.body.style.setProperty('--color',hex)
+ $('square').style.setProperty('--h','hsl('+h*360+' 100% 50%)')
+ $('handle').style.left=s*100+'%';$('handle').style.top=(1-v)*100+'%'
+ for(const [id,p,col] of [['hue',h*100,'hsl('+h*360+' 100% 50%)'],['alpha',a,hex]]){
+ const t=$(id).firstChild;t.style.left=p+'%';t.style.background=col
+ }
+ $('hex').value=hex.slice(1);$('opacity').value=a
+ paintParts();historyButtons()
+}
+function historyButtons(){
+ $('undo').disabled=!past.length;$('redo').disabled=!future.length
+}
+function snapshot(){return JSON.stringify({colors,edits})}
+function record(){
+ past.push(snapshot());if(past.length>100)past.shift();future=[];message('Değişiklik uygulandı')
+}
+function restore(from,to){
+ if(!from.length)return
+ to.push(snapshot());({colors,edits}=JSON.parse(from.pop()));select(index);choose(chosen);message('Çizim güncellendi')
+}
+$('undo').onclick=()=>restore(past,future)
+$('redo').onclick=()=>restore(future,past)
+$('reset').onclick=()=>{record();colors=JSON.parse(initial);select(0);message('Orijinal renkler geri yüklendi')}
+for(const id of ['square','hue','alpha']){
+ const el=$(id)
+ function update(e){
+ const r=el.getBoundingClientRect(),p=clamp((e.clientX-r.left)/r.width)
+ if(id==='alpha')colors[index].a=Math.round(p*100)
+ else{
+ if(id==='hue')h=p
+ else{s=p;v=1-clamp((e.clientY-r.top)/r.height)}
+ colors[index].hex='#'+[5,3,1].map(n=>{
+ const k=(n+h*6)%6
+ return Math.round(255*v*(1-s*clamp(Math.min(k,4-k)))).toString(16).padStart(2,'0')
+ }).join('').toUpperCase()
+ }
+ render()
+ }
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);record();update(e)}
+ el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))update(e)}
+}
+function setHex(val){
+ if(/^#[a-f\d]{6}$/i.test(val)){record();colors[index].hex=val.toUpperCase();select(index)}
+ else render()
+}
+$('hex').onchange=e=>setHex('#'+e.target.value)
+$('hex').onpaste=e=>{e.preventDefault();setHex('#'+e.clipboardData.getData('text').trim().replace('#',''))}
+$('opacity').onchange=e=>{record();colors[index].a=Math.round(100*clamp((Number(e.target.value)||0)/100));render()}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(colors[index].hex);message('Renk kodu kopyalandı')}catch{ $('hex').select() }}
+const sideTabs=[$('editTab'),$('historyTab')]
+for(const tab of sideTabs){
+ tab.onclick=()=>{
+  for(const item of sideTabs){
+   const active=item===tab
+   item.classList.toggle('active',active)
+   item.setAttribute('aria-selected',String(active))
+   item.tabIndex=active?0:-1
+   $(item.getAttribute('aria-controls')).hidden=!active
+  }
+  document.querySelector('aside').scrollTop=0
+ }
+ tab.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  const other=sideTabs.find(item=>item!==tab)
+  other.click();other.focus()
+ }
+}
+const historyKey='astra.screenColors.v1'
+let recentColors=[]
+try{
+ const saved=JSON.parse(localStorage.getItem(historyKey)||'[]')
+ recentColors=saved.filter(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)).slice(0,24)
+}catch{}
+function renderRecent(){
+ $('lastColor').hidden=!recentColors.length
+ $('lastColor').style.backgroundColor=recentColors[0]||''
+ $('recentCount').textContent=recentColors.length
+ $('recent').replaceChildren(...recentColors.map(hex=>{
+  const b=document.createElement('button')
+  const chip=document.createElement('i')
+  chip.style.backgroundColor=hex
+  b.append(chip,hex)
+  b.title=hex+(board.hidden?' · Kopyala':' · Uygula')
+  b.setAttribute('aria-label',b.title)
+  b.onclick=async()=>{
+   if(!board.hidden){setHex(hex);return}
+   try{await navigator.clipboard.writeText(hex);message(hex+' kopyalandı')}catch{message(hex)}
+  }
+  return b
+ }))
+}
+function rememberSample(hex){
+ hex=hex.toUpperCase()
+ recentColors=[hex,...recentColors.filter(c=>c!==hex)].slice(0,24)
+ renderRecent()
+ try{localStorage.setItem(historyKey,JSON.stringify(recentColors));message(hex+' alındı')}
+ catch{message(hex+' alındı, geçmiş kaydedilemedi')}
+}
+function useSample(hex){
+ if(!board.hidden&&!manipulation)setHex(hex)
+ rememberSample(hex)
+}
+window.screenSample=pixel=>{
+ if(pixel===0xffffffff)return message('Ekran rengi okunamadı')
+ useSample('#'+[0,8,16].map(n=>((pixel>>>n)&255).toString(16).padStart(2,'0')).join(''))
+}
+renderRecent()
+if(window.__TAURI__){
+ window.__TAURI__.core.invoke('picker_available').then(ok=>{
+  $('pickerHint').textContent=ok?'Alt+X · İmlecin altındaki rengi al':'Alt+X kullanılamıyor. Kısayolu kullanan uygulamayı kapatıp editörü yeniden açın.'
+ }).catch(()=>{$('pickerHint').textContent='Alt+X kullanılamıyor'})
+}
+$('sample').onclick=async()=>{if(!window.EyeDropper)return tool('pick')
+ try{useSample((await new EyeDropper().open()).sRGBHex)}catch{}}
+function tool(id){
+ mode=id;for(const key of ['pointer','hand','pick'])$(key).classList.toggle('active',id===key)
+ outline()
+ board.firstElementChild.style.cursor=area.style.cursor=id==='hand'?'grab':id==='pick'?'crosshair':'default'
+ message(id==='hand'?'Tuvali sürükleyin':id==='pick'?'Çizimden bir renk seçin':'Çizimde bir parça seçin')
+}
+for(const id of ['pointer','hand','pick'])$(id).onclick=()=>tool(id)
+function pickPaint(e){
+ for(let el=e.target;el&&el!==board;el=el.parentElement){
+ for(const key of ['fill','stroke']){
+ const i=refs.findIndex(list=>list.some(([node,k])=>node===el&&k===key))
+ if(i>=0){select(i);if(mode==='pick'){tool('pointer');rememberSample(colors[i].hex)}return}
+ }}
+}
+$('grid').onclick=()=>$('grid').classList.toggle('active',board.classList.toggle('grid'))
+function zoom(n){
+ z=Math.max(.2,Math.min(n,6));board.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';$('zoom').textContent=Math.round(z*100)+'%';outline()
+}
+function fit(){
+ x=y=0
+ const margin=innerHeight<=570||innerWidth<=900?100:145
+ zoom(Math.min(1,(area.clientHeight-margin)/board.offsetHeight))
+}
+$('fit').onclick=fit;$('zoom').onclick=()=>{x=y=0;zoom(1)}
+$('plus').onclick=()=>zoom(z*1.2);$('minus').onclick=()=>zoom(z/1.2)
+area.onwheel=e=>{if(board.hidden||manipulation)return;e.preventDefault();zoom(z*(e.deltaY<0?1.1:1/1.1))}
+area.onpointerdown=e=>{if(mode==='hand'&&!e.target.closest('button')){drag=[e.clientX-x,e.clientY-y];area.setPointerCapture(e.pointerId)}}
+area.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];zoom(z)}}
+area.onlostpointercapture=()=>drag=null
+let manipulation=null
+area.addEventListener('pointerdown',e=>{
+ if(board.hidden||mode==='hand'||manipulation||e.button!==0||!e.isPrimary)return
+ const handle=e.target.closest('[data-action]')
+ // A handle can overlap another stroke in a small icon.
+ if(handle&&(e.ctrlKey||e.metaKey)){
+  const under=document.elementsFromPoint(e.clientX,e.clientY).find(el=>board.contains(el))
+  if(under)pickPart(hitPart(e,under),true)
+  return
+ }
+ if(!handle&&!board.contains(e.target)){
+  if(e.target===area)choose([])
+  return
+ }
+ if(mode==='pick')return pickPaint(e)
+ if(!handle){
+  const part=hitPart(e),multi=e.ctrlKey||e.metaKey||e.shiftKey
+  const selected=chosen.includes(part)||chosen.includes(part?.shape.main)
+  if(multi||!selected)pickPart(part,multi)
+  pickPaint(e)
+  if(multi||!part)return
+ }
+ // Rebase screen coordinates after zoom, pan or a window resize.
+ const current=parentScreen(chosen[0])
+ const change=current.multiply(baseline[0].screen.inverse())
+ center=center.matrixTransform(change)
+ baseline=baseline.map(({screen,m})=>({screen:change.multiply(screen),m}))
+ const dx=e.clientX-center.x,dy=e.clientY-center.y
+ manipulation={id:e.pointerId,action:handle?.dataset.action||'move',
+  x:e.clientX,y:e.clientY,origin:center,start:baseline,
+  distance:Math.max(1,Math.hypot(dx,dy)),bearing:Math.atan2(dy,dx),
+  scale:+$('scale').value,angle:+$('angle').value}
+ e.preventDefault()
+ area.setPointerCapture(e.pointerId)
+})
+area.addEventListener('pointermove',e=>{
+ const op=manipulation
+ if(!op||op.id!==e.pointerId)return
+ const dx=e.clientX-op.x,dy=e.clientY-op.y
+ if(!op.started){
+  if(Math.hypot(dx,dy)<3)return
+  op.started=true
+  record()
+  area.classList.add('editing')
+ }
+ const x=e.clientX-op.origin.x,y=e.clientY-op.origin.y
+ if(op.action==='move'){
+  const shift=new DOMMatrix().translate(dx,dy)
+  center=op.origin.matrixTransform(shift)
+  baseline=op.start.map(({screen,m})=>({
+   screen,m:screen.inverse().multiply(shift).multiply(screen).multiply(m)
+  }))
+  message('Parça taşındı')
+ }else if(op.action==='scale'){
+  const value=Math.min(10000,Math.max(1,Math.round(op.scale*Math.hypot(x,y)/op.distance)))
+  $('scale').value=$('scaleRange').value=value
+  message('Boyut %'+value)
+ }else{
+  const step=e.shiftKey?15:1
+  const angle=op.angle+(Math.atan2(y,x)-op.bearing)*180/Math.PI
+  const value=((Math.round(angle/step)*step+900)%360)-180
+  $('angle').value=$('angleRange').value=value
+  area.classList.add('rotating')
+  const label=$('turnAngle'),rect=area.getBoundingClientRect()
+  label.textContent=value+'°';label.hidden=false
+  label.style.left=Math.max(4,Math.min(rect.width-label.offsetWidth-4,e.clientX-rect.left+22))+'px'
+  label.style.top=Math.max(4,Math.min(rect.height-label.offsetHeight-4,e.clientY-rect.top+20))+'px'
+  message('Döndürme '+value+'°')
+ }
+ resizeParts();paintParts();historyButtons()
+})
+function endManipulation(e){
+ if(!manipulation||manipulation.id!==e.pointerId)return
+ manipulation=null
+ area.classList.remove('editing','rotating')
+ $('turnAngle').hidden=true
+ outline()
+}
+area.addEventListener('lostpointercapture',e=>{if(e.target===area)endManipulation(e)})
+area.addEventListener('pointerup',endManipulation)
+area.addEventListener('pointercancel',endManipulation)
+const palettes=[
+ ['Gün batımı','F36563 FFE9DF FFB397 FFC24B FFFFFF 543153 ED8955 FF5684 FF9245'],
+ ['Okyanus','168CF4 E0F7FF 86CFF7 18C9C0 FFFFFF 153C73 16D2A0 4970F8 008FB7'],
+ ['Orman','24896E E2F6E9 96D2AF B0D966 FFFFFF 204843 45B992 F69E51 63B645'],
+ ['Lavanta','8655EA F0E9FF CAB0FC F8B8F0 FFFFFF 473367 8D88FE F076BA B969ED'],
+ ['Kum tepesi','C47948 FFF1DF EDC39F FAD074 FFFFFF 5F3935 83AD84 CF6351 DB9F54']]
+function showPalettes(){
+ $('palettes').replaceChildren(...palettes.slice(0,3).map(([name,list])=>{
+ const p=list.split(' '),btn=document.createElement('button')
+ btn.className='palette';btn.innerHTML=name+'<span class="push"></span>'+[5,0,7,3,2].map(i=>'<i style="background:#'+p[i]+'"></i>').join('')+icon('right')
+ btn.onclick=()=>{record();colors.forEach((c,i)=>c.hex='#'+p[[0,1,2,4,5,6,7,8,3][i%p.length]]);select(index);message(name+' paleti uygulandı')}
+ return btn
+ }))
+}
+$('shuffle').onclick=()=>{palettes.push(...palettes.splice(0,2));showPalettes()}
+$('openFile').onclick=()=>{$('problem').hidden=true;$('file').click()}
+$('problem').lastElementChild.onclick=()=>$('problem').hidden=true
+function failed(name,reason){
+ message('Dosya açılamadı')
+ $('problem').firstElementChild.textContent=name+' açılamadı. '+reason
+ $('problem').hidden=false
+}
+const readerURL=URL.createObjectURL(new Blob([document.getElementById('worker-code').textContent],{type:'text/javascript'}))
+let reader
+function read(file){
+ if(!file)return
+ reader?.terminate()
+ $('problem').hidden=true
+ message('SVG okunuyor…')
+ try{
+ const task=reader=new Worker(readerURL)
+ task.onmessage=({data})=>{
+ if(task!==reader)return
+ task.terminate()
+ if(data.error)return failed(file.name,data.error)
+ try{importSvg(data.text,file.name)}catch(e){failed(file.name,e.message)}
+ }
+ task.onerror=()=>failed(file.name,'Dosya okuyucu başlatılamadı.')
+ task.postMessage(file)
+ }catch(e){failed(file.name,e.message)}
+}
+function importSvg(text,name){
+ const ns='http://www.w3.org/2000/svg'
+ const parse=t=>new DOMParser().parseFromString(t,'image/svg+xml')
+ let svg=parse(text).documentElement
+ if(svg.localName==='svg'&&!svg.namespaceURI)
+   svg=parse(text.replace(/<svg\b/,'<svg xmlns="'+ns+'"')).documentElement
+ if(svg.localName!=='svg'||svg.namespaceURI!==ns||svg.querySelector('parsererror'))throw Error('Geçerli bir SVG dosyası seçin.')
+ svg.querySelectorAll('metadata,script').forEach(el=>el.remove())
+ // Resolve common icon stylesheet rules without applying them to the application.
+ const rules=[]
+ for(const node of svg.querySelectorAll('style')){
+   const sheet=new CSSStyleSheet()
+   sheet.replaceSync(node.textContent)
+   for(const rule of sheet.cssRules){
+     if(!rule.selectorText)continue
+     for(const selector of rule.selectorText.split(',')){
+       if(!/^[\w.#* >-]+$/.test(selector))continue
+       const score=(selector.match(/#/g)||[]).length*100+(selector.match(/\./g)||[]).length*10
+       rules.push({selector,score,style:rule.style})
+     }
+   }
+   node.remove()
+ }
+ if(rules.length>512)throw Error('Çok fazla CSS kuralı var.')
+ rules.sort((a,b)=>a.score-b.score)
+ const tags=new Set('svg g path rect circle ellipse polygon polyline line title desc defs linearGradient radialGradient stop clipPath mask symbol use pattern text tspan marker'.split(' '))
+ const paints='fill stroke color stroke-width stroke-linecap stroke-linejoin stroke-opacity fill-opacity opacity fill-rule clip-rule stroke-miterlimit stroke-dasharray stroke-dashoffset stop-color stop-opacity clip-path mask display visibility vector-effect font-size font-family font-weight text-anchor marker-start marker-mid marker-end'.split(' ')
+ const attrs=new Set([...paints,...'viewBox width height x y x1 x2 y1 y2 cx cy r rx ry points d transform xmlns preserveAspectRatio id offset gradientTransform gradientUnits spreadMethod fx fy fr clipPathUnits maskUnits maskContentUnits patternUnits patternTransform patternContentUnits markerWidth markerHeight markerUnits orient refX refY dx dy'.split(' ')])
+ const ids=new Map()
+ svg.querySelectorAll('[id]').forEach((el,i)=>ids.set(el.id,'svg-editor-art-'+i))
+ for(const el of [svg,...svg.querySelectorAll('*')]){
+   if(el.namespaceURI!==ns||!tags.has(el.localName))throw Error('Desteklenmeyen SVG öğesi: '+el.localName)
+   for(const rule of rules){
+     if(!el.matches(rule.selector))continue
+     for(const key of paints)if(rule.style.getPropertyValue(key))el.setAttribute(key,rule.style.getPropertyValue(key))
+   }
+   for(const key of paints)if(el.style.getPropertyValue(key))el.setAttribute(key,el.style.getPropertyValue(key))
+ }
+ for(const el of [svg,...svg.querySelectorAll('*')]){
+   for(const attr of [...el.attributes]){
+     const key=attr.name,val=attr.value.trim()
+     if(key==='id'){
+       if(el===svg)el.removeAttribute('id')
+       else el.id=ids.get(el.id)
+     }else if(attr.localName==='href'){
+       if(!val.startsWith('#')||!ids.has(val.slice(1)))throw Error('Harici bağlantılar desteklenmiyor.')
+       el.removeAttributeNode(attr)
+       el.setAttribute('href','#'+ids.get(val.slice(1)))
+     }else if(!attrs.has(key))el.removeAttributeNode(attr)
+     else if(paints.includes(key)){
+       const link=val.match(/^url\(\s*["']?#([^"'\s)]+)["']?\s*\)$/i)
+       if(link&&ids.has(link[1]))el.setAttribute(key,'url(#'+ids.get(link[1])+')')
+       else if(/url\s*\(|\\|\/\*|var\(/i.test(val))throw Error('Geçersiz veya harici renk bağlantısı.')
+     }
+   }
+   for(const key of ['fill','stroke','stop-color']){
+     const val=el.getAttribute(key)
+     if(!val)continue
+     if(/^currentcolor$/i.test(val))el.setAttribute(key,el.closest('[color]')?.getAttribute('color')||'#000')
+     if(val==='inherit')el.removeAttribute(key)
+   }
+   if(el.localName==='stop'&&!el.hasAttribute('stop-color'))el.setAttribute('stop-color','#000')
+ }
+ if(!svg.hasAttribute('fill')&&[...svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,text')].some(el=>!el.closest('[fill]')))svg.setAttribute('fill','#000')
+ load(svg,name)
+}
+$('file').onchange=e=>{read(e.target.files[0]);e.target.value=''}
+area.ondragover=e=>e.preventDefault();area.ondrop=e=>{e.preventDefault();read(e.dataTransfer.files[0])}
+$('save').onclick=async()=>{
+ const svg=board.firstElementChild.cloneNode(true);svg.removeAttribute('style')
+ const a=document.createElement('a')
+ const data=new XMLSerializer().serializeToString(svg)
+ a.download=($('filename').value.trim().replace(/\.svg$/i,'')||'SVG Editor 2.0.0')+'.svg'
+ if(window.__TAURI__){
+ $('save').disabled=true
+ try{
+ const saved=await window.__TAURI__.core.invoke('save_svg',{name:a.download,svg:data})
+ message(saved?'SVG kaydedildi':'Kayıt iptal edildi')
+ }catch(err){message('Kaydedilemedi: '+err)}
+ finally{$('save').disabled=false}
+ return
+ }
+ a.href=URL.createObjectURL(new Blob([data],{type:'image/svg+xml'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);message('SVG dışa aktarıldı')
+}
+document.onkeydown=e=>{if(board.hidden)return;
+ if(manipulation){
+  if(e.key==='Escape'){
+   const op=manipulation
+   endManipulation({pointerId:op.id})
+   area.releasePointerCapture(op.id)
+   if(op.started)restore(past,future)
+  }
+  return
+ }
+ if(e.key==='Escape'){choose([]);return}
+ if(e.target.matches('input:not([type=range],[type=color]),select')){if(e.key==='Enter')e.target.blur();return}
+ const k=e.key.toLowerCase()
+ if(e.ctrlKey||e.metaKey){
+ if(k==='z'||k==='y'){e.preventDefault();$(e.shiftKey||k==='y'?'redo':'undo').click()}
+ }else if(['v','h','i'].includes(k))tool({v:'pointer',h:'hand',i:'pick'}[k])
+}
+let built=[]
+showPalettes()
+$('choose').onclick=()=>$('openFile').click()
+let preferredZoom
+const prefs='astra.preferences.v1'
+try{
+ const state=JSON.parse(localStorage.getItem(prefs)||'{}')
+ if(state.checks){board.classList.add("grid");$("grid").classList.add("active")}
+ if(Number.isInteger(state.palette)&&state.palette>0&&state.palette<palettes.length){
+ palettes.push(...palettes.splice(0,state.palette));showPalettes()
+ }
+ if(Number.isFinite(state.scale))preferredZoom=state.scale
+}catch{}
+function remember(){ preferredZoom=z
+ const palette=(palettes.length-palettes.findIndex(p=>p[0]==='Gün batımı'))%palettes.length
+ try{localStorage.setItem(prefs,JSON.stringify({checks:board.classList.contains('grid'),palette,scale:z}))}catch{}
+}
+for(const id of ['grid','shuffle','plus','minus','zoom','fit'])$(id).addEventListener('click',remember)
+let wheelTimer
+area.addEventListener('wheel',()=>{if(board.hidden)return;clearTimeout(wheelTimer);wheelTimer=setTimeout(remember,120)})
+</script>
+</html>
+
