@@ -172,7 +172,7 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("SVG Editor 2.0.0");
+        .expect("SVG Editor 3.0.0");
 }
 
 #[test]

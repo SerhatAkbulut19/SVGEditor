@@ -1,7 +1,7 @@
 {
- "productName":"SVG Editor 2.0.0",
+ "productName":"SVG Editor 3.0.0",
  "identifier":"com.astra.svgeditor",
  "build":{"frontendDist":"ui"},
- "app":{"withGlobalTauri":true,"windows":[{"title":"SVG Editor 2.0.0","width":900,"height":506,"visible":false,"dragDropEnabled":false}]},
+ "app":{"withGlobalTauri":true,"windows":[{"title":"SVG Editor 3.0.0","width":900,"height":506,"visible":false,"dragDropEnabled":false}]},
  "bundle":{"active":false,"icon":["icons/icon.ico"]}
 }

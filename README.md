@@ -1,4 +1,4 @@
-# SVG Editor 2.0.0
+# SVG Editor 3.0.0
 
 [Türkçe](#türkçe) · [English](#english)
 
@@ -14,6 +14,14 @@ SVG Editor, Windows'ta SVG çizimlerinin renklerini ve parçalarını düzenleme
 2. Güneşe tıklayın. **Düzenle** sekmesinden boyutunu, açısını ve konturunu değiştirin. Birden fazla parçayı seçmek için Ctrl tuşunu basılı tutarak tıklayın.
 3. **SVG renkleri** bölümünde değiştirmek istediğiniz rengi seçin. Örneğin laciverti değiştirirseniz dış halka ve alttaki dalga birlikte güncellenir. HEX kodu girebilir, opaklığı ayarlayabilir veya hazır bir palet uygulayabilirsiniz.
 4. **Dışa aktar** ile düzenlediğiniz çizimi SVG olarak kaydedin.
+
+### Parça çoğaltma ve manyetik hizalama
+
+**Parçalar** listesinden bir yol, alt yol veya şekil seçin. **Çoğalt** düğmesi veya **Ctrl+D** seçimin bir kopyasını oluşturur. **Ctrl+C** ile seçimi SVG metni olarak Windows panosuna kopyalayın. Aynı pencerede veya ikinci bir SVG Editor penceresinde **Ctrl+V** ile yapıştırın. Boş pencereye yapıştırdığınızda yeni bir çizim açılır. Metin kutusu etkinse kısayollar metne uygulanır.
+
+Sol araç çubuğundaki **Manyetik kılavuzlar** düğmesini veya **G** tuşunu kullanın. Sürüklerken seçimin kenarı ya da merkezi, tuvalin veya başka bir şeklin kenarına ya da merkezine 6 ekran pikseli kadar yaklaştığında hizalanır. Pembe çizgiler hizalanan eksenleri gösterir. Serbest taşımak için **Alt** tuşunu basılı tutun.
+
+![Manyetik hizalama / Magnetic guides](docs/guides.png)
 
 ### Ekrandan renk alın
 
@@ -36,6 +44,12 @@ SVG Editor is a Windows desktop app for editing SVG shapes and colors. It uses R
 3. Choose a swatch under **SVG renkleri** (SVG colors). Changing the navy swatch updates both the outer ring and the bottom wave. Enter a HEX value, adjust opacity or try a preset palette.
 4. Choose **Dışa aktar** (Export) to save the edited SVG.
 
+### Duplicate and align shapes
+
+Select a path, subpath or shape in **Parçalar** (Parts). Click **Çoğalt** (Duplicate) or press **Ctrl+D** to create a copy. **Ctrl+C** copies the selection as SVG text to the Windows clipboard. Press **Ctrl+V** in the same editor or a second window. Pasting into an empty window starts a drawing. In text fields, these shortcuts edit text.
+
+Toggle **Manyetik kılavuzlar** (Magnetic guides) in the left toolbar or press **G**. Drag a selection within six screen pixels of another shape’s edge or center, or the canvas edge or center. The selection snaps into place and pink guides mark the alignment. Hold **Alt** while dragging to move freely.
+
 ### Sample colors across windows
 
 With the desktop app running, point at a pixel in any window or on the desktop and press **Alt+X**. The sample replaces the active SVG swatch. To collect a palette without changing a drawing, sample colors before opening a file.
@@ -50,6 +64,9 @@ Select the left eyedropper to preview the pixel under the cursor as a live HEX v
 | --- | --- | --- |
 | Alt+X | Ekrandan renk al | Sample the pixel under the cursor |
 | V | Parça seç | Select a shape |
+| Ctrl+C / Ctrl+V | Parça kopyala / yapıştır | Copy / paste selection |
+| Ctrl+D | Seçimi çoğalt | Duplicate selection |
+| G | Manyetik kılavuzları aç / kapat | Toggle magnetic guides |
 | H | Tuvali kaydır | Pan the canvas |
 | I | Çizimden renk seç | Pick a color from the drawing |
 | Ctrl+Z / Ctrl+Y | Geri al / Yinele | Undo / Redo |
@@ -76,4 +93,5 @@ Arayüz testi için Node.js ve Microsoft Edge gerekir. / The UI test requires No
 cargo test --release --locked
 npm install --no-save --no-package-lock playwright
 node tests/parts.cjs
+node tests/copy-snap.cjs
 ```
