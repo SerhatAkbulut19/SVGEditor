@@ -121,8 +121,18 @@ section{padding:9px 12px}h2{font-size:13px}
 #outline button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);padding:0;background:white;border:2px solid var(--a);color:var(--a);box-shadow:0 1px 3px #24165030;width:12px;height:12px;border-radius:3px}
 #outline button:before{content:'';position:absolute;inset:-5px}
 #outline button:hover,#outline button:active{background:var(--a);color:white}
-#outline [data-action=scale]{cursor:nwse-resize}
-#outline [data-action=scale]:nth-child(2),#outline [data-action=scale]:nth-child(3){cursor:nesw-resize}
+#outline [data-edge]{width:10px;height:10px}
+#outline [data-edge]:before{inset:-3px}
+#marquee{position:absolute;pointer-events:none;border:1px dashed var(--a);background:#6848ed1c;z-index:3}
+#selectionInfo{margin-top:8px;background:#f5f3ff;border:1px solid #e6dfff;border-radius:9px;padding:7px 9px;color:#483598;font-size:12px}
+#selectionInfo strong{font-weight:600}
+#selectionSize{font-variant-numeric:tabular-nums;font-size:11px}
+#selectedParts{display:flex;gap:4px;flex-wrap:wrap;max-height:82px;overflow:auto;margin-top:6px}
+#selectedParts button{font-size:11px;height:23px;border:1px solid #ded8fa;padding:0 6px;gap:5px;color:#483598;border-radius:6px}
+#selectedParts button:hover{background:#ebe6ff}
+#selectionInfo .row{flex-wrap:wrap;gap:4px}
+#selectedParts i{width:10px;height:10px;box-shadow:inset 0 0 0 1px #2222;border-radius:3px}
+#selectedParts button:after{content:'×';font-size:14px}
 #outline [data-action=rotate]{left:50%;top:-32px;width:28px;height:28px;border-radius:50%;cursor:grab}
 #outline [data-action=rotate] .icon{width:20px;height:20px;stroke-width:2}
 #turnArrows{position:absolute;left:50%;top:-32px;transform:translate(-50%,-50%);width:106px;height:32px;fill:none;stroke:var(--a);stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5;filter:drop-shadow(0 0 2px white);opacity:0}
@@ -133,7 +143,7 @@ section{padding:9px 12px}h2{font-size:13px}
 #outline [data-action=rotate]:after{content:'';position:absolute;top:100%;width:1px;height:20px;background:var(--a)}
 #outline.below [data-action=rotate]{top:calc(100% + 32px)}
 #outline.below [data-action=rotate]:after{top:auto;bottom:100%}
-#outline [data-action=move]{left:100%;top:50%;margin-left:19px;width:22px;height:22px;border-radius:50%;cursor:move;opacity:.85}
+#outline [data-action=move]{left:100%;top:50%;margin-left:26px;width:22px;height:22px;border-radius:50%;cursor:move;opacity:.85}
 #outline .icon{width:15px;height:15px;pointer-events:none}
 #workspace.editing{user-select:none;cursor:grabbing}
 #workspace.editing #board>svg{cursor:inherit!important}
@@ -158,12 +168,17 @@ section{padding:9px 12px}h2{font-size:13px}
 </header>
 <main id="workspace">
 <div id="board" hidden></div>
+<div id="marquee" hidden></div>
 <div class="guide" id="guideX" hidden></div><div class="guide" id="guideY" hidden></div>
 <div id="outline" hidden>
-<button data-action="scale" style="top:0;left:0" title="Orantılı boyutlandır"></button>
-<button data-action="scale" style="top:0;left:100%" title="Orantılı boyutlandır"></button>
-<button data-action="scale" style="top:100%;left:0" title="Orantılı boyutlandır"></button>
-<button data-action="scale" style="top:100%;left:100%" title="Orantılı boyutlandır"></button>
+<button data-action="scale" data-dir="nw" style="top:0;left:0" title="Boyutlandır · Shift ile oranı koru"></button>
+<button data-action="scale" data-dir="ne" style="top:0;left:100%" title="Boyutlandır · Shift ile oranı koru"></button>
+<button data-action="scale" data-dir="sw" style="top:100%;left:0" title="Boyutlandır · Shift ile oranı koru"></button>
+<button data-action="scale" data-dir="se" style="top:100%;left:100%" title="Boyutlandır · Shift ile oranı koru"></button>
+<button data-action="scale" data-dir="w" data-edge style="top:50%;left:0" title="Sol kenarı taşı"></button>
+<button data-action="scale" data-dir="e" data-edge style="top:50%;left:100%" title="Sağ kenarı taşı"></button>
+<button data-action="scale" data-dir="n" data-edge style="top:0;left:50%" title="Üst kenarı taşı"></button>
+<button data-action="scale" data-dir="s" data-edge style="top:100%;left:50%" title="Alt kenarı taşı"></button>
 <button data-action="rotate" data-icon="rotate" title="Döndür · Shift ile 15°"></button>
 <svg id="turnArrows" viewBox="0 0 106 32" aria-hidden="true"><path d="M32 16Q18 17 5 27L7 17M5 27L15 28M74 16Q88 17 101 27L99 17M101 27L91 28"/></svg>
 <button data-action="move" data-icon="move" title="Taşı"></button>
@@ -171,6 +186,7 @@ section{padding:9px 12px}h2{font-size:13px}
 <div id="empty"><button class="action primary" data-icon="folder" id="choose">SVG aç</button><p>veya SVG dosyasını buraya sürükleyin</p></div>
 <nav inert>
 <button data-icon="pointer" title="Seç (V)" class="active" id="pointer"></button>
+<button data-icon="multi" title="Çoklu seçim (M) · Tıklayın veya alan çizin" id="multi"></button>
 <button data-icon="hand" title="Kaydır (H)" id="hand"></button>
 <button data-icon="dropper" title="Renk seç (I) · Ekrandan al (Alt+X)" id="pick"></button>
 <div class="sep"></div>
@@ -192,6 +208,10 @@ section{padding:9px 12px}h2{font-size:13px}
 <div class="row"><h2>Parçalar</h2><span class="count" id="partCount">0</span><button class="tiny" id="duplicate" disabled data-icon="copy" title="Seçimi çoğalt (Ctrl+D)">Çoğalt</button></div>
 <select id="parts" aria-label="Parça seç"><option>Parça seçin…</option></select>
 <div id="partHint">Seçmek için çizime tıklayın</div>
+<div id="selectionInfo" hidden>
+<div class="row"><strong id="selectionCount"></strong><span class="push" id="selectionSize"></span></div>
+<div id="selectedParts" aria-label="Seçili parçalar"></div>
+</div>
 <div id="controls" hidden>
 <div class="adjust">Boyut<input type="range" id="scaleRange" min="1" max="400" aria-label="Boyut"><label><input id="scale" type="number" min="1" max="10000" step="any" aria-label="Boyut yüzdesi">%</label></div>
 <div class="adjust">Döndür<input type="range" id="angleRange" min="-180" max="180" aria-label="Döndür"><label><input id="angle" type="number" min="-360" max="360" step="any" aria-label="Derece">°</label></div>
@@ -243,6 +263,7 @@ minus:'M5 12H19',plus:'M5 12H19M12 5V19',
 fit:'M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15',
 reset:'M3 4V10H9M3 10A9 9 0 1 1 4 17',
 copy:'M9 9H21V21H9ZM5 15H3V3H15V5',
+multi:'M4 7V4H7M11 4H14M18 4H20V7M4 11V14M4 18V20H7M20 11V12M11 20H12M10 10L21 15L16 16L15 21Z',
 align:'M12 2V22M4 5H20V10H4ZM7 14H17V19H7Z',
 shuffle:'M3 6H6C11 6 13 18 18 18H21M18 15L21 18 18 21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6 18 9',
 right:'M9 5L16 12 9 19'}
@@ -306,8 +327,12 @@ function pathData(commands,m){
   if(!m)return op+values.join(' ')
   const a=values.slice()
   if(op==='A'){
-   const scale=Math.hypot(m.a,m.b)
-   a[0]*=scale;a[1]*=scale;a[2]+=Math.atan2(m.b,m.a)*180/Math.PI
+   // Recover the ellipse axes after stretching a contour in either direction.
+   const axes=new DOMMatrix([m.a,m.b,m.c,m.d,0,0]).rotate(a[2]).scale(a[0],a[1])
+   const xx=axes.a**2+axes.c**2,yy=axes.b**2+axes.d**2,xy=axes.a*axes.b+axes.c*axes.d
+   a[0]=Math.sqrt((xx+yy+Math.hypot(xx-yy,2*xy))/2)
+   a[1]=a[0]?Math.abs(axes.a*axes.d-axes.b*axes.c)/a[0]:0
+   a[2]=Math.atan2(2*xy,xx-yy)*90/Math.PI
   }
   for(let j=op==='A'?5:0;j<a.length;j+=2){
    const p=new DOMPoint(a[j],a[j+1]).matrixTransform(m)
@@ -444,6 +469,7 @@ function paintParts(){
    attr(el,'stroke','none');el.after(...extra)
   }
  }
+ if(!manipulation)refreshSelectionColors()
  outline()
 }
 function bounds(p){
@@ -462,14 +488,21 @@ function parentScreen(p){
 }
 function outline(){
  const box=$('outline')
- box.hidden=!chosen.length||mode!=='pointer'
- if(box.hidden||!frame)return
+ box.hidden=!chosen.length||!['pointer','multi'].includes(mode)
+ if(!chosen.length||!frame)return
  // Rotate the original bounds about the artwork pivot. Measuring the rotated
  // path again would expand the frame and leave its edges parallel to the page.
  const view=parentScreen(chosen[0]).multiply(baseline[0].screen.inverse())
  const pivot=center.matrixTransform(view),a=area.getBoundingClientRect()
  const scale=board.getBoundingClientRect().width*frame.scale/100
- const w=Math.max(28,frame.width*scale+8),height=Math.max(28,frame.height*scale+8)
+ const widthPx=frame.width*scale*frame.stretchX,heightPx=frame.height*scale*frame.stretchY
+ const svg=board.firstElementChild,unit=svg.getScreenCTM()
+ if(unit){
+  const size=n=>Number(n.toFixed(2))
+  $('selectionSize').textContent=size(widthPx/Math.hypot(unit.a,unit.b))+' × '+size(heightPx/Math.hypot(unit.c,unit.d))
+ }
+ if(box.hidden)return
+ const w=Math.max(32,widthPx+8),height=Math.max(32,heightPx+8)
  const left=pivot.x-a.left,top=pivot.y-a.top
  const angle=frame.angle
  if(!area.classList.contains('rotating')){
@@ -479,24 +512,46 @@ function outline(){
   box.classList.toggle('below',!fits(left+dx,top+dy)&&fits(left-dx,top-dy))
  }
  Object.assign(box.style,{left:left-w/2+'px',top:top-height/2+'px',width:w+'px',height:height+'px',transform:'rotate('+angle+'deg)'})
- const cursors=['nwse','ns','nesw','ew']
- box.querySelectorAll('[data-action=scale]').forEach((button,i)=>{
-  button.style.cursor=cursors[(Math.round(angle/45)+12+(i===1||i===2?2:0))%4]+'-resize'
+ const cursors=['ew','nwse','ns','nesw']
+ box.querySelectorAll('[data-dir]').forEach(button=>{
+  const offset={e:0,w:0,nw:1,se:1,n:2,s:2,ne:3,sw:3}[button.dataset.dir]
+  button.style.cursor=cursors[(Math.round(angle/45)+12+offset)%4]+'-resize'
  })
+}
+function refreshSelectionColors(){
+ const buttons=$('selectedParts').children
+ chosen.forEach((p,i)=>{
+  const style=getComputedStyle(p.shape.el),chip=buttons[i].firstElementChild
+  const paint=style.fill==='none'?style.stroke:style.fill
+  chip.style.backgroundColor=paint.startsWith('url(')?'transparent':paint
+ })
+}
+function showSelection(list){
+ $('selectionInfo').hidden=!list.length
+ $('selectionCount').textContent=list.length+' seçili'
+ $('selectedParts').replaceChildren(...list.map(p=>{
+  const button=document.createElement('button'),chip=document.createElement('i')
+  button.append(chip,p.label)
+  button.title=p.label+' · Seçimden çıkar'
+  button.onclick=()=>choose(chosen.filter(item=>item!==p))
+  return button
+ }))
+ refreshSelectionColors()
 }
 function choose(list){
  chosen=list;gesture=null
+ showSelection(list)
  $('duplicate').disabled=!list.length
  $('parts').value=list.length?list.at(-1).id:''
  $('controls').hidden=!list.length
- $('partHint').textContent=list.length>1?list.length+' parça birlikte düzenleniyor':list.length?'Birden fazla parça için Ctrl + tıklama':'Çizime tıklayın veya listeden bir parça seçin'
+ $('partHint').textContent=list.length?'× ile seçimden çıkarın · Shift ile oranı koruyun':'Çoklu seçim için M veya Ctrl + tıklama'
  if(!list.length){frame=null;outline();return}
  const [l,t,r,b]=extent()
  center=new DOMPoint((l+r)/2,(t+b)/2)
  baseline=list.map(p=>({m:matrixFor(p),screen:parentScreen(p)}))
  const previous=edits[list[0].id]?.selection
  const width=board.getBoundingClientRect().width
- frame={width:(r-l)/width,height:(b-t)/width,scale:100,angle:0}
+ frame={width:(r-l)/width,height:(b-t)/width,stretchX:1,stretchY:1,scale:100,angle:0}
  if(previous?.count===list.length&&list.every(p=>edits[p.id]?.selection?.key===previous.key)){
   frame={...previous.frame}
   center=new DOMPoint(...previous.pivot).matrixTransform(baseline[0].screen)
@@ -522,7 +577,7 @@ function resizeParts(){
  const scale=+$('scale').value/100,angle=+$('angle').value
  frame={...frame,scale:scale*100,angle}
  const key=++editSequence
- const delta=new DOMMatrix().translate(center.x,center.y).rotate(angle).scale(scale).translate(-center.x,-center.y)
+ const delta=new DOMMatrix().translate(center.x,center.y).rotate(angle).scale(scale*frame.stretchX,scale*frame.stretchY).translate(-center.x,-center.y)
  chosen.forEach((p,i)=>{
   const {screen,m}=baseline[i]
   const next=screen.inverse().multiply(delta).multiply(screen).multiply(m)
@@ -788,13 +843,18 @@ if(window.__TAURI__){
 $('sample').onclick=async()=>{if(!window.EyeDropper)return tool('pick')
  try{useSample((await new EyeDropper().open()).sRGBHex)}catch{}}
 function tool(id){
- mode=id;for(const key of ['pointer','hand','pick'])$(key).classList.toggle('active',id===key)
+ mode=id;for(const key of ['pointer','multi','hand','pick'])$(key).classList.toggle('active',id===key)
  updatePreview()
  outline()
- board.firstElementChild.style.cursor=area.style.cursor=id==='hand'?'grab':id==='pick'?'crosshair':'default'
+ board.firstElementChild.style.cursor=area.style.cursor=id==='hand'?'grab':id==='pick'||id==='multi'?'crosshair':'default'
+ if(id==='multi'){
+  $('editTab').click()
+  message('Parçalara tıklayın veya çevrelerine bir kutu çizin')
+  return
+ }
  message(id==='hand'?'Tuvali sürükleyin':id==='pick'?(window.__TAURI__?'Ekrandan al · Alt+X':'Çizimden bir renk seçin'):'Çizimde bir parça seçin')
 }
-for(const id of ['pointer','hand','pick'])$(id).onclick=()=>tool(id)
+for(const id of ['pointer','multi','hand','pick'])$(id).onclick=()=>tool(id)
 function pickPaint(e){
  for(let el=e.target;el&&el!==board;el=el.parentElement){
  for(const key of ['fill','stroke']){
@@ -860,9 +920,61 @@ function snapMove(op,dx,dy,free){
   return delta+best
  })
 }
+function finishMarquee(op){
+ if(!op.started){
+  pickPart(op.hit,true)
+  return
+ }
+ const {left,right,top,bottom}=$('marquee').getBoundingClientRect()
+ const list=op.add?[...chosen]:[]
+ for(const shape of shapes){
+  if(shape.placeholder||!shape.el.getClientRects().length)continue
+  const r=shape.el.getBoundingClientRect()
+  if(r.left>=left&&r.right<=right&&r.top>=top&&r.bottom<=bottom){
+   if(!op.add||!chosen.some(p=>p.shape===shape))list.push(shape.main)
+  }
+ }
+ tool('pointer')
+ choose(list)
+ message(list.length?list.length+' parça seçildi':'Kutunun içine bir parçanın tamamını alın')
+}
+function translateSelection(op,dx,dy){
+ const shift=new DOMMatrix().translate(dx,dy)
+ center=op.origin.matrixTransform(shift)
+ baseline=op.start.map(({screen,m})=>({
+  screen,m:screen.inverse().multiply(shift).multiply(screen).multiply(m)
+ }))
+}
+function stretchSelection(op,dx,dy,lock){
+ const {dir,width,height,angle,original}=op
+ const x=dir.includes('e')?1:dir.includes('w')?-1:0
+ const y=dir.includes('s')?1:dir.includes('n')?-1:0
+ // Measure the drag along the rotated frame, keeping the opposite edge fixed.
+ const rad=angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad)
+ const localX=x*(dx*c+dy*s),localY=y*(dy*c-dx*s)
+ let fx=width?1+localX/width:1,fy=height?1+localY/height:1
+ if(lock&&(width||height)){
+  fx=fy=x&&y?1+(localX*width+localY*height)/(width*width+height*height):x?fx:fy
+ }
+ const clampFactor=f=>Math.max(.01,Math.min(100,f))
+ fx=clampFactor(fx);fy=clampFactor(fy)
+ const tx=x*width*(fx-1)/2,ty=y*height*(fy-1)/2
+ translateSelection(op,tx*c-ty*s,tx*s+ty*c)
+ const value=lock?Math.max(1,Math.min(10000,Math.round(op.scale*fx*100)/100)):op.scale
+ $('scale').value=$('scaleRange').value=value
+ frame={...original,stretchX:original.stretchX*fx*op.scale/value,stretchY:original.stretchY*fy*op.scale/value}
+ message(lock?'Orantılı boyutlandırma':'Boyutlandırma · Shift ile oranı koru')
+}
 area.addEventListener('pointerdown',e=>{
  if(board.hidden||mode==='hand'||manipulation||e.button!==0||!e.isPrimary)return
  const handle=e.target.closest('[data-action]')
+ if(mode==='multi'&&!handle&&(board.contains(e.target)||e.target===area)){
+  if(typing(document.activeElement))document.activeElement.blur()
+  manipulation={id:e.pointerId,action:'marquee',x:e.clientX,y:e.clientY,hit:hitPart(e),add:e.ctrlKey||e.shiftKey||e.metaKey}
+  e.preventDefault()
+  area.setPointerCapture(e.pointerId)
+  return
+ }
  // A handle can overlap another stroke in a small icon.
  if(handle&&(e.ctrlKey||e.metaKey)){
   const under=document.elementsFromPoint(e.clientX,e.clientY).find(el=>board.contains(el))
@@ -890,7 +1002,9 @@ area.addEventListener('pointerdown',e=>{
  const dx=e.clientX-center.x,dy=e.clientY-center.y
  manipulation={id:e.pointerId,action:handle?.dataset.action||'move',
   x:e.clientX,y:e.clientY,origin:center,start:baseline,
-  distance:Math.max(1,Math.hypot(dx,dy)),bearing:Math.atan2(dy,dx),
+  dir:handle?.dataset.dir,original:frame,bearing:Math.atan2(dy,dx),
+  width:frame.width*frame.stretchX*board.getBoundingClientRect().width*frame.scale/100,
+  height:frame.height*frame.stretchY*board.getBoundingClientRect().width*frame.scale/100,
   scale:+$('scale').value,angle:+$('angle').value}
  e.preventDefault()
  area.setPointerCapture(e.pointerId)
@@ -899,6 +1013,14 @@ area.addEventListener('pointermove',e=>{
  const op=manipulation
  if(!op||op.id!==e.pointerId)return
  const dx=e.clientX-op.x,dy=e.clientY-op.y
+ if(op.action==='marquee'){
+  if(!op.started&&Math.hypot(dx,dy)<3)return
+  op.started=true
+  const rect=area.getBoundingClientRect(),box=$('marquee')
+  box.hidden=false
+  Object.assign(box.style,{left:Math.min(e.clientX,op.x)-rect.left+'px',top:Math.min(e.clientY,op.y)-rect.top+'px',width:Math.abs(dx)+'px',height:Math.abs(dy)+'px'})
+  return
+ }
  if(!op.started){
   if(Math.hypot(dx,dy)<3)return
   op.started=true
@@ -908,16 +1030,10 @@ area.addEventListener('pointermove',e=>{
  }
  const x=e.clientX-op.origin.x,y=e.clientY-op.origin.y
  if(op.action==='move'){
-  const shift=new DOMMatrix().translate(...snapMove(op,dx,dy,e.altKey))
-  center=op.origin.matrixTransform(shift)
-  baseline=op.start.map(({screen,m})=>({
-   screen,m:screen.inverse().multiply(shift).multiply(screen).multiply(m)
-  }))
+  translateSelection(op,...snapMove(op,dx,dy,e.altKey))
   message('Parça taşındı')
  }else if(op.action==='scale'){
-  const value=Math.min(10000,Math.max(1,Math.round(op.scale*Math.hypot(x,y)/op.distance)))
-  $('scale').value=$('scaleRange').value=value
-  message('Boyut %'+value)
+  stretchSelection(op,dx,dy,e.shiftKey)
  }else{
   const step=e.shiftKey?15:1
   const angle=op.angle+(Math.atan2(y,x)-op.bearing)*180/Math.PI
@@ -934,6 +1050,8 @@ area.addEventListener('pointermove',e=>{
 })
 function endManipulation(e){
  if(!manipulation||manipulation.id!==e.pointerId)return
+ if(manipulation.action==='marquee'&&e.type==='pointerup')finishMarquee(manipulation)
+ $('marquee').hidden=true
  manipulation=null
  $('guideX').hidden=$('guideY').hidden=true
  area.classList.remove('editing','rotating')
@@ -1206,7 +1324,7 @@ document.onkeydown=e=>{if(board.hidden)return;
    const op=manipulation
    endManipulation({pointerId:op.id})
    area.releasePointerCapture(op.id)
-   if(op.started)restore(past,future)
+   if(op.started&&op.action!=='marquee')restore(past,future)
   }
   return
  }
@@ -1222,7 +1340,7 @@ document.onkeydown=e=>{if(board.hidden)return;
  if(k==='d'){e.preventDefault();$('duplicate').click()}
  if(k==='z'||k==='y'){e.preventDefault();$(e.shiftKey||k==='y'?'redo':'undo').click()}
  }else if(k==='g'&&!e.altKey&&!e.repeat)$('snap').click()
- else if(['v','h','i'].includes(k)&&!e.target.matches('select'))tool({v:'pointer',h:'hand',i:'pick'}[k])
+ else if(['v','m','h','i'].includes(k)&&!e.target.matches('select'))tool({v:'pointer',m:'multi',h:'hand',i:'pick'}[k])
 }
 let built=[]
 showPalettes()

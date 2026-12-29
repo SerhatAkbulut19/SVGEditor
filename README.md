@@ -15,6 +15,14 @@ SVG Editor, Windows'ta SVG çizimlerinin renklerini ve parçalarını düzenleme
 3. **SVG renkleri** bölümünde değiştirmek istediğiniz rengi seçin. Örneğin laciverti değiştirirseniz dış halka ve alttaki dalga birlikte güncellenir. HEX kodu girebilir, opaklığı ayarlayabilir veya hazır bir palet uygulayabilirsiniz.
 4. **Dışa aktar** ile düzenlediğiniz çizimi SVG olarak kaydedin.
 
+### Çoklu seçim ve boyutlandırma
+
+Sol araç çubuğundaki **Çoklu seçim** düğmesine veya **M** tuşuna basın. Parçaları tek tek tıklayın ya da seçmek istediğiniz şekillerin tamamını içine alan bir kutu çizin. Ctrl veya Shift ile kutu çizdiğinizde mevcut seçime ekleme yaparsınız. **V** ile normal seçim aracına dönebilirsiniz.
+
+Sağdaki **Düzenle** panelinde seçimin genişliği ve yüksekliği SVG birimleriyle gösterilir. Bir parçanın adının yanındaki **×** işareti o parçayı seçimden çıkarır. Sağ ve sol tutamaçlar genişliği, üst ve alt tutamaçlar yüksekliği değiştirir. Köşelerden serbestçe boyutlandırın veya en-boy oranını korumak için **Shift** tuşunu basılı tutun.
+
+![Çoklu seçim ve sekiz tutamaç / Multiple selection and eight resize handles](docs/selection.png)
+
 ### Parça çoğaltma ve manyetik hizalama
 
 **Parçalar** listesinden bir yol, alt yol veya şekil seçin. **Çoğalt** düğmesi veya **Ctrl+D** seçimin bir kopyasını oluşturur. **Ctrl+C** ile seçimi SVG metni olarak Windows panosuna kopyalayın. Aynı pencerede veya ikinci bir SVG Editor penceresinde **Ctrl+V** ile yapıştırın. Boş pencereye yapıştırdığınızda yeni bir çizim açılır. Metin kutusu etkinse kısayollar metne uygulanır.
@@ -44,6 +52,12 @@ SVG Editor is a Windows desktop app for editing SVG shapes and colors. It uses R
 3. Choose a swatch under **SVG renkleri** (SVG colors). Changing the navy swatch updates both the outer ring and the bottom wave. Enter a HEX value, adjust opacity or try a preset palette.
 4. Choose **Dışa aktar** (Export) to save the edited SVG.
 
+### Select and resize multiple shapes
+
+Choose **Çoklu seçim** in the left toolbar or press **M**. Click shapes individually or draw a box around entire shapes. Hold Ctrl or Shift while drawing the box to add to your selection. Press **V** to return to the pointer.
+
+The **Düzenle** panel lists selected shapes and shows their combined width and height in SVG units. Click **×** next to a name to deselect that shape. Drag the left or right handle to change width, the top or bottom handle to change height, or a corner to resize freely. Hold **Shift** to preserve proportions.
+
 ### Duplicate and align shapes
 
 Select a path, subpath or shape in **Parçalar** (Parts). Click **Çoğalt** (Duplicate) or press **Ctrl+D** to create a copy. **Ctrl+C** copies the selection as SVG text to the Windows clipboard. Press **Ctrl+V** in the same editor or a second window. Pasting into an empty window starts a drawing. In text fields, these shortcuts edit text.
@@ -64,6 +78,8 @@ Select the left eyedropper to preview the pixel under the cursor as a live HEX v
 | --- | --- | --- |
 | Alt+X | Ekrandan renk al | Sample the pixel under the cursor |
 | V | Parça seç | Select a shape |
+| M | Çoklu seçim | Select multiple shapes |
+| Shift + sürükleme / drag | Boyutlandırırken oranı koru | Keep proportions while resizing |
 | Ctrl+C / Ctrl+V | Parça kopyala / yapıştır | Copy / paste selection |
 | Ctrl+D | Seçimi çoğalt | Duplicate selection |
 | Del | Seçili parçaları veya alt yolları sil | Delete selected shapes or subpaths |
@@ -95,4 +111,5 @@ cargo test --release --locked
 npm install --no-save --no-package-lock playwright
 node tests/parts.cjs
 node tests/copy-snap.cjs
+node tests/selection.cjs
 ```
