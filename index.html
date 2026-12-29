@@ -32,7 +32,8 @@ main{position:relative;overflow:hidden;background:radial-gradient(#dadce8 .95px,
 .float,nav{position:absolute;background:white;border:1px solid var(--line);padding:5px;border-radius:13px;box-shadow:var(--shadow);color:#52586e;gap:3px}
 nav{left:22px;top:22px;flex-direction:column}
 nav .sep{width:25px;height:1px;margin:5px 0}
-.guide{position:absolute;pointer-events:none;background:#ed3189;z-index:2}
+.guide{position:absolute;pointer-events:none;background:#00b85c;z-index:2}
+#snap.active{background:#e0f8ea;color:#008742}
 #guideX{top:0;bottom:0;width:1px}
 #guideY{left:0;right:0;height:1px}
 #duplicate{margin-left:auto}
@@ -54,6 +55,7 @@ h2{font-size:15px;margin:0;font-weight:600;letter-spacing:-.2px}
 .tiny{height:26px;padding:3px;color:var(--muted)}
 #swatches{display:flex;flex-wrap:wrap;margin-top:17px;gap:8px}
 #swatches button{width:25px;height:25px;padding:0;border-radius:8px;box-shadow:inset 0 0 0 1px #13133314}
+#swatches button[hidden]{display:none}
 #swatches .selected{outline:2px solid var(--a);outline-offset:2px}
 #square{height:clamp(140px,22vh,200px);border-radius:10px;margin:16px 0 19px;position:relative;cursor:crosshair;touch-action:none;background:linear-gradient(transparent,#000),linear-gradient(90deg,#fff,transparent),var(--h)}
 #handle,.slider i{position:absolute;transform:translate(-50%,-50%);height:16px;width:16px;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px #0006,0 0 1px #0008;pointer-events:none}
@@ -315,11 +317,13 @@ function pathData(commands,m){
  }).join('')
 }
 let shapes=[],parts=[],chosen=[],edits={},baseline=[],center,gesture
+let removed=new Set()
 const attr=(el,key,value)=>value==null?el.removeAttribute(key):el.setAttribute(key,value)
 const matrixFor=p=>new DOMMatrix(edits[p.id]?.matrix)
 function hitPart(e,target=e.target){
  let hit
  for(const shape of shapes){
+  if(shape.placeholder)continue
   const {el,children,extra}=shape
   if(!children.length){
    if(el.contains(target))hit=shape.main
@@ -345,6 +349,7 @@ function initParts(svg,append=false){
  const menu=$('parts')
  if(!append){
  shapes=[];parts=[];edits={};chosen=[];gesture=null
+ removed=new Set()
  $('measure').replaceChildren()
  menu.replaceChildren(new Option('Parça seçin…',''))
  }
@@ -371,8 +376,39 @@ function initParts(svg,append=false){
    })
   }
  }
- $('partCount').textContent=parts.length
+ $('partCount').textContent=menu.options.length-1
  choose([])
+}
+// Keep stable IDs and drawing order across undo, redo and subsequent pastes.
+function syncRemoved(){
+ for(const shape of shapes){
+  const all=shape.allChildren??=shape.children
+  shape.children=all.filter(p=>!removed.has(p.id))
+  const deleted=removed.has(shape.main.id)||(all.length&&!shape.children.length)
+  if(deleted&&!shape.placeholder){
+   shape.placeholder=document.createTextNode('')
+   shape.el.replaceWith(shape.placeholder)
+   shape.extra.forEach(el=>el.remove())
+   shape.extra.length=0
+  }else if(!deleted&&shape.placeholder){
+   shape.placeholder.replaceWith(shape.el)
+   shape.placeholder=null
+  }
+ }
+ const visible=parts.filter(p=>!p.shape.placeholder&&!removed.has(p.id))
+ $('parts').replaceChildren(new Option('Parça seçin…',''),...visible.map(p=>new Option(p.label,p.id)))
+ $('partCount').textContent=visible.length
+}
+function deleteSelection(){
+ if(!chosen.length)return
+ record()
+ const count=chosen.length
+ removed=new Set([...removed,...chosen.map(p=>p.id)])
+ choose([])
+ syncRemoved()
+ syncSwatches()
+ select(index)
+ message(count+' parça silindi · Ctrl+Z ile geri alın')
 }
 function strokeAttrs(el,state){
  if(state?.color)attr(el,'stroke',state.color)
@@ -380,6 +416,7 @@ function strokeAttrs(el,state){
 }
 function paintParts(){
  for(const shape of shapes){
+  if(shape.placeholder)continue
   const {el,base,main,children,extra}=shape
   extra.forEach(n=>n.remove());extra.length=0
   const state=edits[main.id]
@@ -394,7 +431,8 @@ function paintParts(){
    attr(p.node,'d',d)
    return d
   })
-  attr(el,'d',children.some(p=>edits[p.id]?.matrix)?data.join(''):base.d)
+  const trimmed=shape.allChildren&&children.length!==shape.allChildren.length
+  attr(el,'d',trimmed||children.some(p=>edits[p.id]?.matrix)?data.join(''):base.d)
   if(split){
    // Stroke each contour separately while the original path supplies the fill.
    children.forEach((p,i)=>{
@@ -565,10 +603,17 @@ function load(svg,name){
 }
 function rebuildSwatches(){
  built=[]
- $('count').textContent=colors.length
  $('swatches').replaceChildren(...colors.map((_,i)=>{
  const b=document.createElement('button');b.onclick=()=>select(i);return b
  }))
+ syncSwatches()
+}
+function syncSwatches(){
+ const buttons=[...$('swatches').children]
+ buttons.forEach((b,i)=>b.hidden=!refs[i].some(([el])=>board.contains(el)))
+ const first=buttons.findIndex(b=>!b.hidden)
+ if(first>=0&&buttons[index]?.hidden)index=first
+ $('count').textContent=buttons.filter(b=>!b.hidden).length
 }
 function select(i){
  index=i
@@ -607,18 +652,20 @@ function historyButtons(){
  $('undo').disabled=!past.length;$('redo').disabled=!future.length
 }
 let layers=[]
-function snapshot(){return {data:JSON.stringify({colors,edits}),layers:layers.slice(),selection:chosen.map(p=>p.id),index}}
+function snapshot(){return {data:JSON.stringify({colors,edits}),layers:layers.slice(),removed,selection:chosen.map(p=>p.id),index}}
 function record(){
  past.push(snapshot());if(past.length>100)past.shift();future=[];message('Değişiklik uygulandı')
 }
 function restore(from,to){
  if(!from.length)return
  to.push(snapshot())
- const state=from.pop(),structural=state.layers.length!==layers.length
+ const state=from.pop(),structural=state.layers.length!==layers.length||state.removed!==removed
  if(structural){
   choose([])
   while(layers.length>state.layers.length)detachLayer()
   while(layers.length<state.layers.length)attachLayer(state.layers[layers.length])
+  removed=state.removed
+  syncRemoved()
   index=state.index
  }
  ;({colors,edits}=JSON.parse(state.data))
@@ -786,7 +833,7 @@ function snapTargets(){
  const axes=[[rect.left,rect.left+rect.width/2,rect.right],[rect.top,rect.top+rect.height/2,rect.bottom]]
  const selected=new Set(chosen.map(p=>p.shape))
  for(const shape of shapes){
-  if(selected.has(shape)||!shape.el.getClientRects().length)continue
+  if(shape.placeholder||selected.has(shape)||!shape.el.getClientRects().length)continue
   const r=shape.el.getBoundingClientRect()
   axes[0].push(r.left,r.left+r.width/2,r.right)
   axes[1].push(r.top,r.top+r.height/2,r.bottom)
@@ -827,6 +874,7 @@ area.addEventListener('pointerdown',e=>{
   return
  }
  if(mode==='pick')return pickPaint(e)
+ if(typing(document.activeElement))document.activeElement.blur()
  if(!handle){
   const part=hitPart(e),multi=e.ctrlKey||e.metaKey||e.shiftKey
   const selected=chosen.includes(part)||chosen.includes(part?.shape.main)
@@ -1065,8 +1113,6 @@ function detachLayer(){
  entry.group.remove()
  shapes.length=entry.shapeStart
  for(const p of parts.splice(entry.partStart))if(p.commands)p.node.remove()
- $('parts').options.length=parts.length+1
- $('partCount').textContent=parts.length
  refs.length=entry.colorStart
  initial=JSON.stringify(JSON.parse(initial).slice(0,entry.colorStart))
 }
@@ -1166,6 +1212,11 @@ document.onkeydown=e=>{if(board.hidden)return;
  }
  if(e.key==='Escape'){choose([]);return}
  if(typing(e.target)){if(e.key==='Enter')e.target.blur();return}
+ if(e.key==='Delete'&&chosen.length){
+  e.preventDefault()
+  if(!e.repeat)deleteSelection()
+  return
+ }
  const k=e.key.toLowerCase()
  if(e.ctrlKey||e.metaKey){
  if(k==='d'){e.preventDefault();$('duplicate').click()}

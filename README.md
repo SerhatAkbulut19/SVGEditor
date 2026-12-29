@@ -19,7 +19,7 @@ SVG Editor, Windows'ta SVG çizimlerinin renklerini ve parçalarını düzenleme
 
 **Parçalar** listesinden bir yol, alt yol veya şekil seçin. **Çoğalt** düğmesi veya **Ctrl+D** seçimin bir kopyasını oluşturur. **Ctrl+C** ile seçimi SVG metni olarak Windows panosuna kopyalayın. Aynı pencerede veya ikinci bir SVG Editor penceresinde **Ctrl+V** ile yapıştırın. Boş pencereye yapıştırdığınızda yeni bir çizim açılır. Metin kutusu etkinse kısayollar metne uygulanır.
 
-Sol araç çubuğundaki **Manyetik kılavuzlar** düğmesini veya **G** tuşunu kullanın. Sürüklerken seçimin kenarı ya da merkezi, tuvalin veya başka bir şeklin kenarına ya da merkezine 6 ekran pikseli kadar yaklaştığında hizalanır. Pembe çizgiler hizalanan eksenleri gösterir. Serbest taşımak için **Alt** tuşunu basılı tutun.
+Sol araç çubuğundaki **Manyetik kılavuzlar** düğmesini veya **G** tuşunu kullanın. Sürüklerken seçimin kenarı ya da merkezi, tuvalin veya başka bir şeklin kenarına ya da merkezine 6 ekran pikseli kadar yaklaştığında hizalanır. Yeşil çizgiler hizalanan eksenleri gösterir. Serbest taşımak için **Alt** tuşunu basılı tutun.
 
 ![Manyetik hizalama / Magnetic guides](docs/guides.png)
 
@@ -48,7 +48,7 @@ SVG Editor is a Windows desktop app for editing SVG shapes and colors. It uses R
 
 Select a path, subpath or shape in **Parçalar** (Parts). Click **Çoğalt** (Duplicate) or press **Ctrl+D** to create a copy. **Ctrl+C** copies the selection as SVG text to the Windows clipboard. Press **Ctrl+V** in the same editor or a second window. Pasting into an empty window starts a drawing. In text fields, these shortcuts edit text.
 
-Toggle **Manyetik kılavuzlar** (Magnetic guides) in the left toolbar or press **G**. Drag a selection within six screen pixels of another shape’s edge or center, or the canvas edge or center. The selection snaps into place and pink guides mark the alignment. Hold **Alt** while dragging to move freely.
+Toggle **Manyetik kılavuzlar** (Magnetic guides) in the left toolbar or press **G**. Drag a selection within six screen pixels of another shape’s edge or center, or the canvas edge or center. The selection snaps into place and green guides mark the alignment. Hold **Alt** while dragging to move freely.
 
 ### Sample colors across windows
 
@@ -66,6 +66,7 @@ Select the left eyedropper to preview the pixel under the cursor as a live HEX v
 | V | Parça seç | Select a shape |
 | Ctrl+C / Ctrl+V | Parça kopyala / yapıştır | Copy / paste selection |
 | Ctrl+D | Seçimi çoğalt | Duplicate selection |
+| Del | Seçili parçaları veya alt yolları sil | Delete selected shapes or subpaths |
 | G | Manyetik kılavuzları aç / kapat | Toggle magnetic guides |
 | H | Tuvali kaydır | Pan the canvas |
 | I | Çizimden renk seç | Pick a color from the drawing |
