@@ -6,7 +6,7 @@
 
 ## Türkçe
 
-SVG Editor, Windows'ta SVG çizimlerinin renklerini ve parçalarını düzenlemek için geliştirilmiş bir masaüstü uygulamasıdır. Rust ve Tauri 2 ile çalışır. Arayüz Türkçedir.
+SVG Editor, Windows'ta SVG çizimlerinin renklerini ve parçalarını düzenlemek için geliştirilmiş özgür ve açık kaynaklı bir masaüstü uygulamasıdır. Rust ve Tauri 2 ile çalışır. Arayüz Türkçedir.
 
 ### İlk çiziminizi düzenleyin
 
@@ -43,7 +43,7 @@ Sol damlalığı seçtiğinizde alt çubukta imlecin altındaki ekran renginin c
 
 ## English
 
-SVG Editor is a Windows desktop app for editing SVG shapes and colors. It uses Rust and Tauri 2. The interface is in Turkish.
+SVG Editor is a free and open source Windows desktop app for editing SVG shapes and colors. It uses Rust and Tauri 2. The interface is in Turkish.
 
 ### Edit the sample drawing
 
@@ -113,3 +113,27 @@ node tests/parts.cjs
 node tests/copy-snap.cjs
 node tests/selection.cjs
 ```
+
+## Kullanılan kaynaklar / Credits
+
+SVG Editor aşağıdaki açık kaynak projeleri kullanır. / SVG Editor is built with these open source projects.
+
+| Proje / Project | Kullanım / Used for | Lisans / License |
+| --- | --- | --- |
+| [Tauri](https://github.com/tauri-apps/tauri) | Masaüstü penceresi ve derleme / Desktop window and build | MIT, Apache-2.0 |
+| [rfd](https://github.com/PolyMeilex/rfd) | Dosya açma ve kaydetme pencereleri / Open and save dialogs | MIT |
+| [serde_json](https://github.com/serde-rs/json) | JSON işleme / JSON handling | MIT, Apache-2.0 |
+| [windows-sys](https://github.com/microsoft/windows-rs) | Windows API erişimi / Windows API access | MIT, Apache-2.0 |
+| [Playwright](https://github.com/microsoft/playwright) | Yalnızca arayüz testleri / UI tests only | Apache-2.0 |
+
+Bu projelerin kullandığı diğer Rust paketleri [Cargo.lock](Cargo.lock) dosyasında listelenir. Her paket kendi lisansına tabidir.
+
+Other Rust packages used by these projects are listed in [Cargo.lock](Cargo.lock). Each package remains under its own license.
+
+## Lisans / License
+
+SVG Editor, [MIT lisansı](LICENSE) ile dağıtılan özgür ve açık kaynaklı bir yazılımdır. Telif ve lisans notunu koruduğunuz sürece kodu kullanabilir, değiştirebilir ve dağıtabilirsiniz.
+
+SVG Editor is free and open source software (FOSS) under the [MIT License](LICENSE). You may use, modify and distribute it as long as you keep the copyright and license notice.
+
+© 2026 Serhat Akbulut
