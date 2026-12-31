@@ -1084,7 +1084,10 @@ function showShortcuts(){
  $('pickerHint').textContent=!shortcuts.length?tr('Alt+X kullanılamıyor'):
   (primary?'Alt+X':tr('Alt+X (paylaşımlı)'))+(alternate?' '+tr('veya')+' Ctrl+Alt+X':'')+' · '+tr('İmlecin altındaki rengi al')
 }
-if(desktop())desktop().invoke('picker_available').then(keys=>{shortcuts=keys;showShortcuts()}).catch(()=>{shortcuts=[];showShortcuts()})
+// Let WebView2 paint before setting up global screen sampling.
+if(desktop())requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ desktop().invoke('picker_available').then(keys=>{shortcuts=keys;showShortcuts()}).catch(()=>{shortcuts=[];showShortcuts()})
+}))
 $('sample').onclick=async()=>{if(!window.EyeDropper)return tool('pick')
  try{useSample((await new EyeDropper().open()).sRGBHex)}catch{}}
 function tool(id){
@@ -1641,12 +1644,9 @@ function applyLanguage(code){
  else renderLayers()
  message(board.hidden?'SVG bekleniyor':'SVG yüklendi')
 }
-let changedLanguage=false
-try{language=localStorage.getItem(localeKey)||'tr'}catch{}
+if(window.initialLanguage)language=window.initialLanguage
+else try{language=localStorage.getItem(localeKey)||'tr'}catch{}
 applyLanguage(language)
-if(desktop())desktop().invoke('language_settings',{language:null}).then(code=>{
- if(!changedLanguage&&languages.includes(code)&&language!==code)applyLanguage(code)
-}).catch(()=>{})
 $('settings').onclick=()=>{
  languageMenu()
  $('settingsError').hidden=true
@@ -1662,7 +1662,6 @@ $('settingsForm').onsubmit=async e=>{
  try{
   if(desktop())await desktop().invoke('language_settings',{language:code})
   try{localStorage.setItem(localeKey,code)}catch(err){if(!desktop())throw err}
-  changedLanguage=true
   applyLanguage(code)
   $('preferences').close()
  }catch{$('settingsError').hidden=false}

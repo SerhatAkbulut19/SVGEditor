@@ -63,6 +63,8 @@ Sol damlalığı seçtiğinizde alt çubukta imlecin altındaki ekran renginin c
 
 SVG Editor is a free and open source Windows desktop app for editing SVG shapes and colors. It uses Rust and Tauri 2.
 
+Extract the Windows ZIP and run **SVG Editor.exe**. The app requires the WebView2 Runtime.
+
 ### Language settings
 
 Click the flag and gear in the top bar. Under **Ayarlar → Dil**, select **English** and click **Kaydet** (Save). The change takes effect immediately without closing the drawing. Available languages are Turkish (default), English, Spanish, Arabic, Azerbaijani, Japanese and Simplified Chinese. Arabic uses a right-to-left interface while preserving the drawing orientation.
@@ -71,36 +73,34 @@ The desktop app stores your choice in `%APPDATA%\com.astra.svgeditor\settings\la
 
 ### Edit the sample drawing
 
-1. Choose **SVG aç** (Open SVG) and open the [sunset example](docs/sunset.svg), or drag the file onto the canvas.
-2. Click the sun. Use **Düzenle** (Edit) to resize it, rotate it or adjust its stroke. Ctrl-click to select multiple shapes.
-3. Choose a swatch under **SVG renkleri** (SVG colors). Changing the navy swatch updates both the outer ring and the bottom wave. Enter a HEX value, adjust opacity or try a preset palette.
-4. Choose **Dışa aktar** (Export) to save the edited SVG.
+1. Choose **Open SVG** and open the [sunset example](docs/sunset.svg), or drag the file onto the canvas.
+2. Click the sun. Use **Edit** to resize it, rotate it or adjust its stroke. Ctrl-click to select multiple shapes.
+3. Choose a swatch under **SVG colors**. Changing the navy swatch updates both the outer ring and the bottom wave. Enter a HEX value, adjust opacity or try a preset palette.
+4. Choose **Export** to save the edited SVG.
 
 ### Layer order
 
-Extract the Windows ZIP and run **SVG Editor.exe**. The app requires the WebView2 Runtime.
-
-The top row of **Katmanlar** (Layers) is the frontmost shape. Drag a row or use the four controls to move one step or directly to the front or back. Ctrl-click to move several layers together. Subpaths of a compound path move as one layer. The exported SVG preserves the stacking order.
+The top row of **Layers** is the frontmost shape. Drag a row or use the four controls to move one step or directly to the front or back. Ctrl-click to move several layers together. Subpaths of a compound path move as one layer. The exported SVG preserves the stacking order.
 
 ### Select and resize multiple shapes
 
-Choose **Çoklu seçim** in the left toolbar or press **M**. Click shapes individually or draw a box around entire shapes. Hold Ctrl or Shift while drawing the box to add to your selection. Press **V** to return to the pointer.
+Choose **Multi-select** in the left toolbar or press **M**. Click shapes individually or draw a box around entire shapes. Hold Ctrl or Shift while drawing the box to add to your selection. Press **V** to return to the pointer.
 
-The **Düzenle** panel lists selected shapes and shows their combined width and height in SVG units. Click **×** next to a name to deselect that shape. Drag the left or right handle to change width, the top or bottom handle to change height, or a corner to resize freely. Hold **Shift** to preserve proportions.
+The **Edit** panel lists selected shapes and shows their combined width and height in SVG units. Click **×** next to a name to deselect that shape. Drag the left or right handle to change width, the top or bottom handle to change height, or a corner to resize freely. Hold **Shift** to preserve proportions.
 
 ### Duplicate and align shapes
 
-Select a path, subpath or shape in **Parçalar** (Parts). Click **Çoğalt** (Duplicate) or press **Ctrl+D** to create a copy. **Ctrl+C** copies the selection as SVG text to the Windows clipboard. Press **Ctrl+V** in the same editor or a second window. Pasting into an empty window starts a drawing. In text fields, these shortcuts edit text.
+Select a path, subpath or shape in **Shapes**. Click **Duplicate** or press **Ctrl+D** to create a copy. **Ctrl+C** copies the selection as SVG text to the Windows clipboard. Press **Ctrl+V** in the same editor or a second window. Pasting into an empty window starts a drawing. In text fields, these shortcuts edit text.
 
-Toggle **Manyetik kılavuzlar** (Magnetic guides) in the left toolbar or press **G**. Drag a selection within six screen pixels of another shape’s edge or center, or the canvas edge or center. The selection snaps into place and green guides mark the alignment. Hold **Alt** while dragging to move freely.
+Toggle **Magnetic guides** in the left toolbar or press **G**. Drag a selection within six screen pixels of another shape’s edge or center, or the canvas edge or center. The selection snaps into place and green guides mark the alignment. Hold **Alt** while dragging to move freely.
 
 ### Sample colors across windows
 
 With the desktop app running, point at a pixel in any window or on the desktop and press **Alt+X**. The sample replaces the active SVG swatch. To collect a palette without changing a drawing, sample colors before opening a file.
 
-**Renk geçmişi** (Color history) keeps the last 24 distinct samples locally across sessions. Sampling a color again moves it to the top. Click a sample to apply it to the active swatch or, with no drawing open, copy its HEX code.
+**History** keeps the last 24 distinct samples locally across sessions. Sampling a color again moves it to the top. Click a sample to apply it to the active swatch or, with no drawing open, copy its HEX code.
 
-Select the left eyedropper to preview the pixel under the cursor as a live HEX value in the status bar. If another app uses Alt+X, try **Ctrl+Alt+X**. The Color history tab lists available shortcuts. Global shortcuts require the Windows desktop app.
+Select the left eyedropper to preview the pixel under the cursor as a live HEX value in the status bar. If another app uses Alt+X, try **Ctrl+Alt+X**. The History tab lists available shortcuts. Global shortcuts require the Windows desktop app.
 
 ## Kısayollar / Shortcuts
 

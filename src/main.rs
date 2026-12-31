@@ -2,38 +2,33 @@
 
 use tauri::{Manager, PhysicalPosition, PhysicalSize};
 
-#[tauri::command]
-async fn language_settings(
-    app: tauri::AppHandle,
-    language: Option<String>,
-) -> Result<String, String> {
-    let path = app
+const LANGUAGES: [&str; 7] = ["tr", "en", "es", "ar", "az", "ja", "zh"];
+
+fn language_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    Ok(app
         .path()
         .app_config_dir()
         .map_err(|e| e.to_string())?
         .join("settings")
-        .join("language.json");
-    let supported = ["tr", "en", "es", "ar", "az", "ja", "zh"];
-    if let Some(code) = language {
-        if !supported.contains(&code.as_str()) {
-            return Err("Invalid language".into());
-        }
-        std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
-        std::fs::write(path, serde_json::json!({"language":code}).to_string())
-            .map_err(|e| e.to_string())?;
-        return Ok(code);
+        .join("language.json"))
+}
+
+fn initial_language(app: &tauri::AppHandle) -> Option<&'static str> {
+    let data = std::fs::read(language_path(app).ok()?).ok()?;
+    let json: serde_json::Value = serde_json::from_slice(&data).ok()?;
+    let stored = json["language"].as_str()?;
+    LANGUAGES.into_iter().find(|&code| code == stored)
+}
+
+#[tauri::command]
+async fn language_settings(app: tauri::AppHandle, language: String) -> Result<(), String> {
+    if !LANGUAGES.contains(&language.as_str()) {
+        return Err("Invalid language".into());
     }
-    let data = match std::fs::read_to_string(path) {
-        Ok(text) => text,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok("tr".into()),
-        Err(e) => return Err(e.to_string()),
-    };
-    let json: serde_json::Value = serde_json::from_str(&data).unwrap_or_default();
-    Ok(json["language"]
-        .as_str()
-        .filter(|code| supported.contains(code))
-        .unwrap_or("tr")
-        .to_string())
+    let path = language_path(&app)?;
+    std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
+    std::fs::write(path, serde_json::json!({"language":language}).to_string())
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(windows)]
@@ -210,8 +205,11 @@ fn main() {
         ])
         .setup(|app| {
             // Create the native window at its final size before WebView2 starts.
+            let language = initial_language(app.handle()).unwrap_or("tr");
             let mut builder =
-                tauri::WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
+                tauri::WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?
+                    .initialization_script(format!("window.initialLanguage='{language}';"))
+                    .background_color(tauri::window::Color(246, 247, 251, 255));
             if let Some(monitor) = app.primary_monitor()? {
                 let area = monitor.work_area();
                 let dpi = monitor.scale_factor();
