@@ -1,6 +1,40 @@
 #![windows_subsystem = "windows"]
 
-use tauri::{PhysicalPosition, PhysicalSize};
+use tauri::{Manager, PhysicalPosition, PhysicalSize};
+
+#[tauri::command]
+async fn language_settings(
+    app: tauri::AppHandle,
+    language: Option<String>,
+) -> Result<String, String> {
+    let path = app
+        .path()
+        .app_config_dir()
+        .map_err(|e| e.to_string())?
+        .join("settings")
+        .join("language.json");
+    let supported = ["tr", "en", "es", "ar", "az", "ja", "zh"];
+    if let Some(code) = language {
+        if !supported.contains(&code.as_str()) {
+            return Err("Invalid language".into());
+        }
+        std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
+        std::fs::write(path, serde_json::json!({"language":code}).to_string())
+            .map_err(|e| e.to_string())?;
+        return Ok(code);
+    }
+    let data = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok("tr".into()),
+        Err(e) => return Err(e.to_string()),
+    };
+    let json: serde_json::Value = serde_json::from_str(&data).unwrap_or_default();
+    Ok(json["language"]
+        .as_str()
+        .filter(|code| supported.contains(code))
+        .unwrap_or("tr")
+        .to_string())
+}
 
 #[cfg(windows)]
 fn frame_size() -> (u32, u32) {
@@ -170,6 +204,7 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             save_svg,
+            language_settings,
             picker_available,
             cursor_pixel
         ])

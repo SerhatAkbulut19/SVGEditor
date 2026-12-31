@@ -88,7 +88,7 @@ jobs:
         if: steps.version.outputs.tag
         with:
           name: windows-release
-          path: dist/
+          path: dist/SVG-Editor.zip
           retention-days: 7
           if-no-files-found: error
   publish:
@@ -110,4 +110,4 @@ jobs:
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "SVG Editor $TAG" --generate-notes --latest \
             --notes "Windows x64 · ZIP dosyasını çıkarıp **SVG Editor.exe** dosyasını açın. / Extract the ZIP and run **SVG Editor.exe**." \
-            "dist/SVG-Editor.zip" "dist/SVG Editor.exe#SVG Editor.exe"
+            "dist/SVG-Editor.zip"

@@ -8,9 +8,17 @@
 
 ## Türkçe
 
-SVG Editor, Windows'ta SVG çizimlerinin renklerini ve parçalarını düzenlemek için geliştirilmiş özgür ve açık kaynaklı bir masaüstü uygulamasıdır. Rust ve Tauri 2 ile çalışır. Arayüz Türkçedir.
+SVG Editor, Windows'ta SVG çizimlerinin renklerini ve parçalarını düzenlemek için geliştirilmiş özgür ve açık kaynaklı bir masaüstü uygulamasıdır. Rust ve Tauri 2 ile çalışır.
 
 ZIP dosyasını çıkarıp **SVG Editor.exe** dosyasını açın. Windows'ta WebView2 Runtime gerekir.
+
+### Dil ayarı
+
+Üst çubuktaki bayrak ve dişli simgesine tıklayın. **Ayarlar → Dil** listesinden Türkçe, İngilizce, İspanyolca, Arapça, Azerbaycanca, Japonca veya Basitleştirilmiş Çince seçip **Kaydet** düğmesine basın. Arayüz, çizimi kapatmadan güncellenir. Arapçada menüler sağdan sola düzenlenir.
+
+Windows uygulaması tercihinizi `%APPDATA%\com.astra.svgeditor\settings\language.json` dosyasında saklar. Varsayılan dil Türkçedir.
+
+![Dil ayarları / Language settings](docs/settings.png)
 
 ### İlk çiziminizi düzenleyin
 
@@ -53,7 +61,13 @@ Sol damlalığı seçtiğinizde alt çubukta imlecin altındaki ekran renginin c
 
 ## English
 
-SVG Editor is a free and open source Windows desktop app for editing SVG shapes and colors. It uses Rust and Tauri 2. The interface is in Turkish.
+SVG Editor is a free and open source Windows desktop app for editing SVG shapes and colors. It uses Rust and Tauri 2.
+
+### Language settings
+
+Click the flag and gear in the top bar. Under **Ayarlar → Dil**, select **English** and click **Kaydet** (Save). The change takes effect immediately without closing the drawing. Available languages are Turkish (default), English, Spanish, Arabic, Azerbaijani, Japanese and Simplified Chinese. Arabic uses a right-to-left interface while preserving the drawing orientation.
+
+The desktop app stores your choice in `%APPDATA%\com.astra.svgeditor\settings\language.json`.
 
 ### Edit the sample drawing
 
@@ -132,6 +146,7 @@ node tests/parts.cjs
 node tests/copy-snap.cjs
 node tests/selection.cjs
 node tests/layers.cjs
+node tests/languages.cjs
 ```
 
 ## Otomatik yayın / Automatic releases

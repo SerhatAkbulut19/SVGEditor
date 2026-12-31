@@ -174,14 +174,66 @@ section{padding:9px 12px}h2{font-size:13px}
 #ink{width:34px;height:31px;padding:1px;border:1px solid var(--line);border-radius:6px;background:white;cursor:pointer}
 .strokeRow label{width:76px}
 @media(max-width:760px){.adjust{grid-template-columns:44px 1fr 65px}.strokeRow{gap:4px}}
+dialog{width:min(418px,94vw);padding:0;border:0;border-radius:18px;color:inherit;box-shadow:0 22px 70px #15133540;overflow:hidden;max-height:96dvh}
+dialog::backdrop{background:#161b3560;backdrop-filter:blur(3px)}
+dialog form{display:flex;flex-direction:column;max-height:94dvh}
+#settingsHeading{gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+#settingsHeading>svg{background:#f0edff;border-radius:12px;padding:8px;color:var(--a);width:38px;height:38px}
+#settingsTitle{font-size:18px}
+#closeSettings{width:30px;height:30px;color:#757d96}
+#languageTitle{font-weight:600;padding:14px 22px 7px;font-size:13px}
+#language{overflow:auto;padding:2px 16px 14px;scrollbar-width:thin;display:grid;gap:4px}
+#language label{position:relative;height:45px;padding:0 12px;gap:12px;cursor:pointer;border:1px solid transparent;border-radius:10px;background:white;color:#292c45;font-size:14px;font-weight:500}
+#language label:hover{background:#f6f6fc}
+#language label:has(:checked){background:#f3f0ff;border-color:#c3b5ff;color:#5032d8}
+#language label:has(:focus-visible){outline:2px solid var(--a);outline-offset:-2px}
+#language input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#language small{color:#727890;font-size:12px;font-weight:400;margin-inline-start:auto;white-space:nowrap}
+#language label>.icon{background:#6948ec;color:white;width:18px;height:18px;padding:3px;border-radius:50%;stroke-width:3;visibility:hidden}
+#language input:checked~.icon{visibility:visible}
+.flag{display:block;flex:none;width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px #1f24311c,0 1px 3px #1f243114}
+#settingsActions{padding:14px 22px;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+#settingsActions button{min-width:84px;font-size:13px;height:35px}
+#settingsError{font-size:12px;color:#be123c;padding:4px 20px}
+#settings{flex:none;padding:0 9px;gap:8px;color:#545879;border:1px solid var(--line)}
+#settings .flag{width:21px;height:14px;border-radius:3px}
+@media(max-height:580px){
+ #settingsHeading{padding:10px 16px}
+ #settingsHeading>svg{width:28px;height:28px;padding:5px;border-radius:8px}
+ #languageTitle{padding:8px 18px 4px}
+ #language{gap:2px;padding-bottom:6px}
+ #language label{height:clamp(30px,calc((94dvh - 150px)/7),35px)}
+ #settingsActions{padding:8px 16px}
+}
+html[dir=rtl] main,html[dir=rtl] .fields,html[dir=rtl] #recent,html[dir=rtl] #livePixel,html[dir=rtl] .logo{direction:ltr}
+html[dir=rtl] #empty{direction:rtl}
+html[dir=rtl] aside{border-left:0;border-right:1px solid var(--line)}
+html[dir=rtl] :is(.push,#duplicate,#layerList small){margin-left:0;margin-right:auto}
+html[dir=rtl] .count{margin-left:0;margin-right:6px}
+@media(max-width:690px){header .fileicon,header .sep{display:none}header .action{font-size:11px;padding:0 6px;gap:4px}.logo{font-size:16px;gap:4px}header .action span{white-space:nowrap}}
+@media(max-width:580px){header .action span{display:none}}
 </style>
 <header>
 <div class="logo row"><svg width="33" height="33" viewBox="0 0 36 36"><path fill="#6745ef" d="M15 4Q18 -1 21 4L35 32H25L18 17 11 32H1Z"/><path fill="#a99aff" d="M18 17L25 32H11Z"/><path fill="white" d="M18 24L22 32H14Z"/></svg>SVG Editor</div>
 <div class="sep"></div><span class="row fileicon" style="color:#80869b" data-icon="file"></span><input id="filename" aria-label="Dosya adı" value="Dosya seçilmedi" disabled>
 <button class="push action" data-icon="folder" id="openFile" title="SVG aç"><span>SVG aç</span></button>
 <button class="action primary" data-icon="download" id="save" disabled title="Dışa aktar"><span>Dışa aktar</span></button>
+<button id="settings" title="Ayarlar" aria-label="Ayarlar" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.25"/><path d="M10 2h4l.7 2.6 2.1.9 2.4-1.2 2.6 3-1.5 2.2.4 2.1L23 13l-1.1 3.8-2.7.1-1.6 1.6.1 2.7L14 22l-1.6-2h-2.2L8 21.6l-3.2-2.2.6-2.7-1.2-1.9-2.7-.6V10l2.7-.7 1.1-1.9-.7-2.6 3.3-2.1L10 4Z"/></svg></button>
 <input hidden type="file" accept=".svg,image/svg+xml" id="file">
 </header>
+<dialog id="preferences" aria-labelledby="settingsTitle">
+<form id="settingsForm">
+<div id="settingsHeading" class="row">
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12H21M5 6.5Q12 9 19 6.5M5 17.5Q12 15 19 17.5"/></svg>
+<h2 id="settingsTitle">Ayarlar</h2>
+<button type="button" id="closeSettings" class="push" aria-label="Kapat" title="Kapat" data-icon="close"></button>
+</div>
+<div id="languageTitle">Dil</div>
+<div id="language" role="radiogroup" aria-labelledby="languageTitle"></div>
+<span hidden role="alert" id="settingsError">Ayarlar kaydedilemedi</span>
+<div class="row" id="settingsActions"><button type="button" id="cancelSettings" class="action">İptal</button><button class="primary action" id="applySettings">Kaydet</button></div>
+</form>
+</dialog>
 <main id="workspace">
 <div id="board" hidden></div>
 <div id="marquee" hidden></div>
@@ -223,7 +275,7 @@ section{padding:9px 12px}h2{font-size:13px}
 <div id="editPanel" role="tabpanel" aria-labelledby="editTab" inert>
 <section id="properties">
 <div class="row"><h2>Parçalar</h2><span class="count" id="partCount">0</span><button class="tiny" id="duplicate" disabled data-icon="copy" title="Seçimi çoğalt (Ctrl+D)">Çoğalt</button></div>
-<select id="parts" aria-label="Parça seç"><option>Parça seçin…</option></select>
+<select id="parts" aria-label="Parça seç"><option value="">Parça seçin…</option></select>
 <div id="partHint">Seçmek için çizime tıklayın</div>
 <div id="selectionInfo" hidden>
 <div class="row"><strong id="selectionCount"></strong><span class="push" id="selectionSize"></span></div>
@@ -274,9 +326,24 @@ self.onmessage=async ({data:file})=>{
   postMessage({text})
  }catch(e){postMessage({error:e.message})}
 }
-</script><script>
+</script><script src="ui/locales.js"></script><script>
 const $=id=>document.getElementById(id),board=$('board'),area=$('workspace')
+// Capture only the application chrome before a document can be imported.
+const staticLabels=[]
+for(const el of document.querySelectorAll('body *:not(script)')){
+ for(const node of el.childNodes){
+  if(node.nodeType!==Node.TEXT_NODE)continue
+  const key=node.data.trim()
+  if(translations.has(key))staticLabels.push(()=>node.data=tr(key))
+ }
+ for(const attr of ['title','aria-label']){
+  const key=el.getAttribute(attr)
+  if(translations.has(key))staticLabels.push(()=>el.setAttribute(attr,tr(key)))
+ }
+}
 const icons={
+close:'M6 6L18 18M6 18L18 6',
+check:'M4 12L10 18L20 6',
 rotate:'M2 16Q12 2 22 16M2 10V16H8M16 16H22V10',
 move:'M12 2V22M2 12H22M9 5L12 2L15 5M9 19L12 22L15 19M5 9L2 12L5 15M19 9L22 12L19 15',
 file:'M6 2H14L20 8V20Q20 22 18 22H6Q4 22 4 20V4Q4 2 6 2M14 2V8H20M8 13H16M8 17H14',
@@ -303,7 +370,7 @@ right:'M9 5L16 12 9 19'}
 const icon=k=>'<svg class="icon" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
 let colors,refs,index,initial,past,future,h,s,v,z=1,x=0,y=0,mode='pointer',drag
-const message=t=>$('status').textContent=t,clamp=n=>Math.max(0,Math.min(1,n))
+const message=t=>$('status').textContent=tr(t),clamp=n=>Math.max(0,Math.min(1,n))
 // Only IPC is needed from Tauri. Keep browser-only previews independent.
 const desktop=()=>window.__TAURI__?.core??window.__TAURI_INTERNALS__
 let ctx
@@ -414,7 +481,7 @@ function initParts(svg,append=false){
  shapes=[];parts=[];edits={};chosen=[];gesture=null
  removed=new Set()
  $('measure').replaceChildren()
- menu.replaceChildren(new Option('Parça seçin…',''))
+ menu.replaceChildren(new Option(tr('Parça seçin…'),''))
  }
  const names={path:'Yol',circle:'Daire',ellipse:'Elips',rect:'Dikdörtgen',polygon:'Çokgen',polyline:'Kırık çizgi',line:'Çizgi',text:'Metin',use:'Örnek'}
  for(const el of svg.querySelectorAll(Object.keys(names).join(','))){
@@ -424,13 +491,16 @@ function initParts(svg,append=false){
   for(let n=el.parentElement;n!==board.firstElementChild;n=n.parentElement)shape.parents.unshift(n)
   for(const key of ['transform','stroke','stroke-width','d'])shape.base[key]=el.getAttribute(key)
   shapes.push(shape)
-  function add(label,node,commands){
-   const p={id:parts.length,label,shape,node,commands}
-   parts.push(p);menu.add(new Option(label,p.id))
+  const number=shapes.length
+  function add(node,commands,subpath){
+   const p={id:parts.length,shape,node,commands,get label(){
+    const label=tr(names[el.localName])+' '+number
+    return subpath?label+' · '+tr('Alt yol')+' '+subpath:label
+   }}
+   parts.push(p);menu.add(new Option(p.label,p.id))
    return p
   }
-  const label=names[el.localName]+' '+shapes.length
-  shape.main=add(label,el)
+  shape.main=add(el)
   stack.push(shape.main.id)
   if(el.localName==='path'){
    const paths=contours(shape.base.d||'')
@@ -438,7 +508,7 @@ function initParts(svg,append=false){
     const node=document.createElementNS(svg.namespaceURI,'path')
     node.setAttribute('d',pathData(commands))
     $('measure').append(node)
-    shape.children.push(add(label+' · Alt yol '+(i+1),node,commands))
+    shape.children.push(add(node,commands,i+1))
    })
   }
  }
@@ -462,7 +532,7 @@ function syncRemoved(){
   }
  }
  const visible=parts.filter(p=>!p.shape.placeholder&&!removed.has(p.id))
- $('parts').replaceChildren(new Option('Parça seçin…',''),...visible.map(p=>new Option(p.label,p.id)))
+ $('parts').replaceChildren(new Option(tr('Parça seçin…'),''),...visible.map(p=>new Option(p.label,p.id)))
  $('partCount').textContent=visible.length
 }
 function deleteSelection(){
@@ -474,7 +544,7 @@ function deleteSelection(){
  syncRemoved()
  syncSwatches()
  select(index)
- message(count+' parça silindi · Ctrl+Z ile geri alın')
+ message(tr('{n} parça silindi · Ctrl+Z ile geri alın',count))
 }
 function strokeAttrs(el,state){
  if(state?.color)attr(el,'stroke',state.color)
@@ -569,11 +639,11 @@ function refreshSelectionColors(){
 }
 function showSelection(list){
  $('selectionInfo').hidden=!list.length
- $('selectionCount').textContent=list.length+' seçili'
+ $('selectionCount').textContent=tr('{n} seçili',list.length)
  $('selectedParts').replaceChildren(...list.map(p=>{
   const button=document.createElement('button'),chip=document.createElement('i')
   button.append(chip,p.label)
-  button.title=p.label+' · Seçimden çıkar'
+  button.title=p.label+' · '+tr('Seçimden çıkar')
   button.onclick=()=>choose(chosen.filter(item=>item!==p))
   return button
  }))
@@ -586,7 +656,7 @@ function choose(list){
  $('duplicate').disabled=!list.length
  $('parts').value=list.length?list.at(-1).id:''
  $('controls').hidden=!list.length
- $('partHint').textContent=list.length?'× ile seçimden çıkarın · Shift ile oranı koruyun':'Çoklu seçim için M veya Ctrl + tıklama'
+ $('partHint').textContent=tr(list.length?'× ile seçimden çıkarın · Shift ile oranı koruyun':'Çoklu seçim için M veya Ctrl + tıklama')
  if(!list.length){frame=null;outline();return}
  const [l,t,r,b]=extent()
  center=new DOMPoint((l+r)/2,(t+b)/2)
@@ -612,7 +682,7 @@ function pickPart(p,multi){
  if(multi&&chosen.includes(p))list=list.filter(q=>q!==p)
  else list.push(p)
  choose(list)
- if(list.length)message(list.length>1?list.length+' parça seçildi':p.label+' seçildi')
+ if(list.length)message(list.length>1?tr('{n} parça seçildi',list.length):tr('{n} seçildi',p.label))
 }
 $('parts').onchange=e=>pickPart(parts[e.target.value],false)
 function resizeParts(){
@@ -670,7 +740,7 @@ function colorGroups(svg){
  if(!groups.has(c))groups.set(c,[])
  groups.get(c).push([el,key])
  }}
- if(groups.size>1024)throw Error('1024 farklı renk sınırı aşıldı.')
+ if(groups.size>1024)throw Error(tr('Bu çizimde çok fazla renk var'))
  return groups
 }
 const colorValue=code=>({hex:code.slice(0,7),a:code.length===9?Math.round(parseInt(code.slice(7),16)*100/255):100})
@@ -819,8 +889,8 @@ function renderLayers(){
  if($('layerPanel').hidden)return
  const ids=visibleStack(),selected=selectedLayers()
  $('layerCount').textContent=ids.length
- $('layerHint').textContent=!ids.length?'Gösterilecek katman yok':chosen.some(p=>p.commands)?
-  'Alt yollar, ait oldukları yol ile birlikte taşınır.':'En üstteki katman en öndedir. Sıralamak için sürükleyin.'
+ $('layerHint').textContent=tr(!ids.length?'Gösterilecek katman yok':chosen.some(p=>p.commands)?
+  'Alt yollar, ait oldukları yol ile birlikte taşınır.':'En üstteki katman en öndedir. Sıralamak için sürükleyin.')
  for(const button of $('layerMoves').children){
   button.disabled=layerOrder(button.dataset.move,ids,selected).every((id,i)=>id===ids[i])
  }
@@ -963,11 +1033,11 @@ function renderRecent(){
   const chip=document.createElement('i')
   chip.style.backgroundColor=hex
   b.append(chip,hex)
-  b.title=hex+(board.hidden?' · Kopyala':' · Uygula')
+  b.title=hex+' · '+tr(board.hidden?'Kopyala':'Uygula')
   b.setAttribute('aria-label',b.title)
   b.onclick=async()=>{
    if(!board.hidden){setHex(hex);return}
-   try{await navigator.clipboard.writeText(hex);message(hex+' kopyalandı')}catch{message(hex)}
+   try{await navigator.clipboard.writeText(hex);message(tr('{n} kopyalandı',hex))}catch{message(hex)}
   }
   return b
  }))
@@ -976,8 +1046,8 @@ function rememberSample(hex){
  hex=hex.toUpperCase()
  recentColors=[hex,...recentColors.filter(c=>c!==hex)].slice(0,24)
  renderRecent()
- try{localStorage.setItem(historyKey,JSON.stringify(recentColors));message(hex+' alındı')}
- catch{message(hex+' alındı, geçmiş kaydedilemedi')}
+ try{localStorage.setItem(historyKey,JSON.stringify(recentColors));message(tr('{n} alındı',hex))}
+ catch{message(tr('{n} alındı, geçmiş kaydedilemedi',hex))}
 }
 function useSample(hex){
  if(!board.hidden&&!manipulation)setHex(hex)
@@ -1007,12 +1077,14 @@ function updatePreview(){
  }
  tick()
 }
-renderRecent()
-if(desktop()){
- desktop().invoke('picker_available').then(([primary,alternate])=>{
-  $('pickerHint').textContent=(primary?'Alt+X':'Alt+X (paylaşımlı)')+(alternate?' veya Ctrl+Alt+X':'')+' · İmlecin altındaki rengi al'
- }).catch(()=>{$('pickerHint').textContent='Alt+X kullanılamıyor'})
+let shortcuts
+function showShortcuts(){
+ if(!shortcuts)return
+ const [primary,alternate]=shortcuts
+ $('pickerHint').textContent=!shortcuts.length?tr('Alt+X kullanılamıyor'):
+  (primary?'Alt+X':tr('Alt+X (paylaşımlı)'))+(alternate?' '+tr('veya')+' Ctrl+Alt+X':'')+' · '+tr('İmlecin altındaki rengi al')
 }
+if(desktop())desktop().invoke('picker_available').then(keys=>{shortcuts=keys;showShortcuts()}).catch(()=>{shortcuts=[];showShortcuts()})
 $('sample').onclick=async()=>{if(!window.EyeDropper)return tool('pick')
  try{useSample((await new EyeDropper().open()).sRGBHex)}catch{}}
 function tool(id){
@@ -1054,7 +1126,7 @@ let manipulation=null
 function setSnap(active){
  $('snap').classList.toggle('active',active)
  $('snap').setAttribute('aria-pressed',String(active))
- $('snap').title='Manyetik kılavuzları '+(active?'gizle':'göster')+' (G)'
+ $('snap').title=tr(active?'Manyetik kılavuzları gizle (G)':'Manyetik kılavuzları göster (G)')
 }
 $('snap').onclick=()=>{
  const active=!$('snap').classList.contains('active')
@@ -1109,7 +1181,7 @@ function finishMarquee(op){
  }
  tool('pointer')
  choose(list)
- message(list.length?list.length+' parça seçildi':'Kutunun içine bir parçanın tamamını alın')
+ message(list.length?tr('{n} parça seçildi',list.length):'Kutunun içine bir parçanın tamamını alın')
 }
 function translateSelection(op,dx,dy){
  const shift=new DOMMatrix().translate(dx,dy)
@@ -1217,7 +1289,7 @@ area.addEventListener('pointermove',e=>{
   label.textContent=value+'°';label.hidden=false
   label.style.left=Math.max(4,Math.min(rect.width-label.offsetWidth-4,e.clientX-rect.left+22))+'px'
   label.style.top=Math.max(4,Math.min(rect.height-label.offsetHeight-4,e.clientY-rect.top+20))+'px'
-  message('Döndürme '+value+'°')
+  message(tr('Döndürme')+' '+value+'°')
  }
  resizeParts();paintParts();historyButtons()
 })
@@ -1243,8 +1315,8 @@ const palettes=[
 function showPalettes(){
  $('palettes').replaceChildren(...palettes.slice(0,3).map(([name,list])=>{
  const p=list.split(' '),btn=document.createElement('button')
- btn.className='palette';btn.innerHTML=name+'<span class="push"></span>'+[5,0,7,3,2].map(i=>'<i style="background:#'+p[i]+'"></i>').join('')+icon('right')
- btn.onclick=()=>{record();colors.forEach((c,i)=>c.hex='#'+p[[0,1,2,4,5,6,7,8,3][i%p.length]]);select(index);message(name+' paleti uygulandı')}
+ btn.className='palette';btn.innerHTML=tr(name)+'<span class="push"></span>'+[5,0,7,3,2].map(i=>'<i style="background:#'+p[i]+'"></i>').join('')+icon('right')
+ btn.onclick=()=>{record();colors.forEach((c,i)=>c.hex='#'+p[[0,1,2,4,5,6,7,8,3][i%p.length]]);select(index);message(tr('{n} paleti uygulandı',tr(name)))}
  return btn
  }))
 }
@@ -1253,7 +1325,7 @@ $('openFile').onclick=()=>{$('problem').hidden=true;$('file').click()}
 $('problem').lastElementChild.onclick=()=>$('problem').hidden=true
 function failed(name,reason){
  message('Dosya açılamadı')
- $('problem').firstElementChild.textContent=name+' açılamadı. '+reason
+ $('problem').firstElementChild.textContent=name+' · '+tr(reason)
  $('problem').hidden=false
 }
 let readerURL
@@ -1308,7 +1380,7 @@ function parseSvg(text,prefix='svg-editor-art-'){
  const ids=new Map()
  svg.querySelectorAll('[id]').forEach((el,i)=>ids.set(el.id,prefix+i))
  for(const el of [svg,...svg.querySelectorAll('*')]){
-   if(el.namespaceURI!==ns||!tags.has(el.localName))throw Error('Desteklenmeyen SVG öğesi: '+el.localName)
+   if(el.namespaceURI!==ns||!tags.has(el.localName))throw Error(tr('Desteklenmeyen SVG öğesi')+' · '+el.localName)
    for(const rule of rules){
      if(!el.matches(rule.selector))continue
      for(const key of paints)if(rule.style.getPropertyValue(key))el.setAttribute(key,rule.style.getPropertyValue(key))
@@ -1424,14 +1496,14 @@ function pasteSvg(text){
  const geometry=[...group.querySelectorAll('path,rect,circle,ellipse,line,polygon,polyline,text,use')]
  if(!geometry.some(el=>!el.closest('defs,clipPath,mask,pattern,marker,symbol')))throw Error('Panoda çizim yok.')
  const count=group.querySelectorAll('*').length
- if(count+(board.firstElementChild?.querySelectorAll('*').length||0)>3000)throw Error('3000 öğe sınırı aşıldı.')
+ if(count+(board.firstElementChild?.querySelectorAll('*').length||0)>3000)throw Error(tr('Bu çizim 3000 öğe sınırını aşıyor'))
  const groups=colorGroups(group)
- if(groups.size+(board.hidden?1:refs.length)>1024)throw Error('Renk sınırı aşıldı.')
+ if(groups.size+(board.hidden?1:refs.length)>1024)throw Error(tr('Bu çizimde çok fazla renk var'))
  const empty=board.hidden
  if(empty){
   const blank=document.createElementNS(svg.namespaceURI,'svg')
   attr(blank,'viewBox',source.width&&source.height?svg.getAttribute('viewBox'):'0 0 512 512')
-  load(blank,'Yeni çizim.svg')
+  load(blank,tr('Yeni çizim')+'.svg')
  }
  const target=board.firstElementChild.viewBox.baseVal
  const same=source.width===target.width&&source.height===target.height&&source.x===target.x&&source.y===target.y
@@ -1457,13 +1529,13 @@ function pasteSvg(text){
  select(Math.min(entry.colorStart,colors.length-1))
  tool('pointer')
  choose(shapes.slice(entry.shapeStart).map(shape=>shape.main))
- message(chosen.length+' parça yapıştırıldı')
+ message(tr('{n} parça yapıştırıldı',chosen.length))
 }
 const typing=el=>el.isContentEditable||el.matches('textarea,input:not([type=range],[type=color])')
 document.addEventListener('copy',e=>{
  if(!chosen.length||manipulation||typing(e.target))return
  e.clipboardData.setData('text/plain',selectionSvg())
- e.preventDefault();message(chosen.length+' parça kopyalandı')
+ e.preventDefault();message(tr('{n} parça kopyalandı',chosen.length))
 })
 document.addEventListener('paste',e=>{
  if(e.defaultPrevented||manipulation||typing(e.target))return
@@ -1488,14 +1560,14 @@ $('save').onclick=async()=>{
  try{
  const saved=await desktop().invoke('save_svg',{name:a.download,svg:data})
  message(saved?'SVG kaydedildi':'Kayıt iptal edildi')
- }catch(err){message('Kaydedilemedi: '+err)}
+ }catch(err){message(tr('Kaydedilemedi')+' · '+tr(String(err)))}
  finally{$('save').disabled=false}
  return
  }
  a.href=URL.createObjectURL(new Blob([data],{type:'image/svg+xml'}))
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);message('SVG dışa aktarıldı')
 }
-document.onkeydown=e=>{if(board.hidden)return;
+document.onkeydown=e=>{if(board.hidden||$('preferences').open)return;
  if(manipulation){
   if(e.key==='Escape'){
    const op=manipulation
@@ -1536,7 +1608,66 @@ try{
  }
  if(Number.isFinite(state.scale))preferredZoom=state.scale
 }catch{}
-showPalettes()
+const localeKey='astra.language'
+function languageMenu(){
+ const names=new Intl.DisplayNames([language],{type:'language'})
+ $('language').replaceChildren(...languages.map(code=>{
+  const label=document.createElement('label'),radio=document.createElement('input')
+  radio.type='radio';radio.name='locale';radio.value=code;radio.checked=code===language
+  const name=document.createElement('bdi'),description=document.createElement('small')
+  name.lang=code;name.textContent=nativeNames[code]
+  description.textContent=code===language?'':names.of(code)
+  label.append(radio)
+  label.insertAdjacentHTML('beforeend',flag(code))
+  label.append(name,description)
+  label.insertAdjacentHTML('beforeend',icon('check'))
+  return label
+ }))
+}
+function applyLanguage(code){
+ language=languages.includes(code)?code:'tr'
+ document.documentElement.lang=language
+ document.documentElement.dir=language==='ar'?'rtl':'ltr'
+ $('settings').querySelector('.flag')?.remove()
+ $('settings').insertAdjacentHTML('afterbegin',flag(language))
+ for(const update of staticLabels)update()
+ if(board.hidden)$('filename').value=tr('Dosya seçilmedi')
+ for(const option of $('parts').options){
+  option.textContent=option.value===''?tr('Parça seçin…'):parts[option.value].label
+ }
+ setSnap($('snap').classList.contains('active'))
+ showPalettes();renderRecent();showShortcuts()
+ if(!board.hidden)choose(chosen)
+ else renderLayers()
+ message(board.hidden?'SVG bekleniyor':'SVG yüklendi')
+}
+let changedLanguage=false
+try{language=localStorage.getItem(localeKey)||'tr'}catch{}
+applyLanguage(language)
+if(desktop())desktop().invoke('language_settings',{language:null}).then(code=>{
+ if(!changedLanguage&&languages.includes(code)&&language!==code)applyLanguage(code)
+}).catch(()=>{})
+$('settings').onclick=()=>{
+ languageMenu()
+ $('settingsError').hidden=true
+ $('preferences').showModal()
+ $('language').querySelector(':checked').focus({preventScroll:true})
+ $('language').querySelector(':checked').parentElement.scrollIntoView({block:'nearest'})
+}
+$('closeSettings').onclick=$('cancelSettings').onclick=()=>$('preferences').close()
+$('settingsForm').onsubmit=async e=>{
+ e.preventDefault()
+ const code=$('settingsForm').elements.locale.value
+ $('applySettings').disabled=true
+ try{
+  if(desktop())await desktop().invoke('language_settings',{language:code})
+  try{localStorage.setItem(localeKey,code)}catch(err){if(!desktop())throw err}
+  changedLanguage=true
+  applyLanguage(code)
+  $('preferences').close()
+ }catch{$('settingsError').hidden=false}
+ finally{$('applySettings').disabled=false}
+}
 function remember(){ preferredZoom=z
  const palette=(palettes.length-palettes.findIndex(p=>p[0]==='Gün batımı'))%palettes.length
  try{localStorage.setItem(prefs,JSON.stringify({checks:board.classList.contains('grid'),snap:$('snap').classList.contains('active'),palette,scale:z}))}catch{}

@@ -1,0 +1,50 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true})
+ try{
+  const p=await browser.newPage({viewport:{width:752,height:393}})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(5000)
+  await p.goto(require('url').pathToFileURL(process.cwd()+'/ui/index.html').href)
+  assert.equal(await p.evaluate(()=>[...translations.values()].every(row=>row.length===7&&row.every(Boolean))),true)
+  await p.evaluate(()=>importSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="20" y="15">Düzenle</text><rect x="30" y="30" width="25" height="25" fill="blue"/></svg>','Dil.svg'))
+  await p.selectOption('#parts','1')
+  await p.click('#duplicate')
+  const art=await p.innerHTML('#board')
+  const labels={en:'Layers',es:'Capas',ar:'الطبقات',az:'Laylar',ja:'レイヤー',zh:'图层',tr:'Katmanlar'}
+  async function change(code){
+   await p.click('#settings')
+   assert.equal(await p.locator('#language svg.flag').count(),7)
+   await p.check('#language input[value="'+code+'"]')
+   await p.click('#applySettings')
+   await p.waitForSelector('dialog',{state:'hidden'})
+  }
+  for(const [code,label] of Object.entries(labels)){
+   await change(code)
+   assert.equal(await p.getAttribute('html','lang'),code)
+   assert.equal(await p.getAttribute('html','dir'),code==='ar'?'rtl':'ltr')
+   assert.equal(await p.innerText('#layerTab'),label)
+   assert.equal(await p.innerHTML('#board'),art)
+   assert.equal(await p.inputValue('#filename'),'Dil.svg')
+   assert.equal(await p.evaluate(()=>chosen.length),1)
+   assert.ok(await p.evaluate(()=>document.querySelector('aside').scrollWidth<=document.querySelector('aside').clientWidth),code)
+   await p.click('#layerTab')
+   assert.equal(await p.locator('#layerList button').count(),3)
+   if(code==='en')assert.match(await p.innerText('#layerList'),/Rectangle 3/)
+   await p.click('#editTab')
+  }
+  await p.keyboard.press('Control+z')
+  assert.equal(await p.locator('#board rect').count(),1)
+  await change('ja')
+  await p.reload()
+  assert.equal(await p.innerText('#layerTab'),labels.ja)
+  await p.click('#settings')
+  await p.check('#language input[value="ar"]')
+  await p.keyboard.press('Escape')
+  assert.equal(await p.innerText('#layerTab'),labels.ja)
+  assert.deepEqual(errors,[])
+  console.log('PASS 7 languages, RTL, selection, undo, persistence and cancel')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
