@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SVG Editor 3.0.0</title>
+<title>SVG Editor</title>
 <style>
 *{box-sizing:border-box}
 :root{--a:#6848ed;--line:#e5e6ef;--muted:#767c91;--shadow:0 3px 9px #22245409,0 1px 3px #22245408}
@@ -109,6 +109,22 @@ section{padding:9px 12px}h2{font-size:13px}
 [inert]{opacity:.42}
 #sideTabs{position:sticky;top:0;background:white;z-index:4;padding:6px;gap:4px;border-bottom:1px solid var(--line)}
 #sideTabs button{flex:1 0 auto;font-size:12px;height:32px;padding:0 5px;gap:5px}
+#layerPanel{padding:0 12px 14px}
+#layerTools{position:sticky;top:45px;z-index:2;background:white;padding:12px 0 8px}
+#layerTools p{font-size:11px;color:#656b80;margin:6px 0}
+#layerMoves{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-top:8px}
+#layerMoves button{border:1px solid var(--line);height:31px;font-size:12px;padding:0 4px;gap:5px}
+#layerMoves .icon{width:15px;color:var(--a)}
+#layerList button{width:100%;justify-content:flex-start;font-size:12px;margin:2px 0;height:34px}
+#layerList i{width:15px;height:15px;border-radius:4px;box-shadow:inset 0 0 0 1px #15103824}
+#layerList small{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+#layerList .above{box-shadow:inset 0 2px var(--a)}
+#layerList .below{box-shadow:inset 0 -2px var(--a)}
+@media(max-width:900px),(max-height:570px){
+ #sideTabs{gap:0;padding-inline:2px}
+ #sideTabs button{font-size:11px;padding:0 2px;gap:2px}
+ #sideTabs #lastColor{width:9px;height:9px}
+}
 #lastColor,#recent i{width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px #13133330}
 #recent{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-top:12px}
 #recent button{justify-content:flex-start;font:12px Consolas,monospace;border:1px solid var(--line);padding:0 7px}
@@ -160,7 +176,7 @@ section{padding:9px 12px}h2{font-size:13px}
 @media(max-width:760px){.adjust{grid-template-columns:44px 1fr 65px}.strokeRow{gap:4px}}
 </style>
 <header>
-<div class="logo row"><svg width="33" height="33" viewBox="0 0 36 36"><path fill="#6745ef" d="M15 4Q18 -1 21 4L35 32H25L18 17 11 32H1Z"/><path fill="#a99aff" d="M18 17L25 32H11Z"/><path fill="white" d="M18 24L22 32H14Z"/></svg>SVG Editor <span class="count" style="margin:0;letter-spacing:0">3.0.0</span></div>
+<div class="logo row"><svg width="33" height="33" viewBox="0 0 36 36"><path fill="#6745ef" d="M15 4Q18 -1 21 4L35 32H25L18 17 11 32H1Z"/><path fill="#a99aff" d="M18 17L25 32H11Z"/><path fill="white" d="M18 24L22 32H14Z"/></svg>SVG Editor</div>
 <div class="sep"></div><span class="row fileicon" style="color:#80869b" data-icon="file"></span><input id="filename" aria-label="Dosya adı" value="Dosya seçilmedi" disabled>
 <button class="push action" data-icon="folder" id="openFile" title="SVG aç"><span>SVG aç</span></button>
 <button class="action primary" data-icon="download" id="save" disabled title="Dışa aktar"><span>Dışa aktar</span></button>
@@ -201,6 +217,7 @@ section{padding:9px 12px}h2{font-size:13px}
 <aside>
 <div class="row" id="sideTabs" role="tablist" aria-label="Yan menü">
 <button id="editTab" class="active" role="tab" aria-selected="true" aria-controls="editPanel">Düzenle</button>
+<button id="layerTab" role="tab" aria-selected="false" aria-controls="layerPanel" tabindex="-1">Katmanlar</button>
 <button id="historyTab" role="tab" aria-selected="false" aria-controls="historySection" tabindex="-1" title="Alt+X ile ekrandan renk al"><i id="lastColor" hidden></i>Renk geçmişi</button>
 </div>
 <div id="editPanel" role="tabpanel" aria-labelledby="editTab" inert>
@@ -225,6 +242,18 @@ section{padding:9px 12px}h2{font-size:13px}
 </section>
 <section><div class="row"><h2>Hazır paletler</h2><button class="tiny push" id="shuffle" data-icon="shuffle" title="Paletleri karıştır"></button></div><div id="palettes"></div></section>
 </div>
+<section id="layerPanel" role="tabpanel" aria-labelledby="layerTab" hidden>
+<div id="layerTools">
+<div class="row"><h2>Katmanlar</h2><span class="count" id="layerCount">0</span></div>
+<div id="layerMoves">
+<button data-move="front" data-icon="front" title="En öne al (Home)">En öne</button>
+<button data-move="back" data-icon="back" title="En arkaya al (End)">En arkaya</button>
+<button data-move="up" data-icon="up" title="Bir sıra öne al (Page Up)">Öne al</button>
+<button data-move="down" data-icon="down" title="Bir sıra arkaya al (Page Down)">Arkaya al</button>
+</div>
+<p id="layerHint"></p></div>
+<div id="layerList"></div>
+</section>
 <section id="historySection" role="tabpanel" aria-labelledby="historyTab" hidden>
 <div class="row"><h2>Alınan renkler</h2><span class="push count" id="recentCount"></span></div>
 <div id="pickerHint">Ekrandan renk almak için damlalığı kullanın</div>
@@ -263,6 +292,10 @@ minus:'M5 12H19',plus:'M5 12H19M12 5V19',
 fit:'M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15',
 reset:'M3 4V10H9M3 10A9 9 0 1 1 4 17',
 copy:'M9 9H21V21H9ZM5 15H3V3H15V5',
+front:'M5 4H19M6 13L12 7L18 13M12 7V21',
+back:'M5 20H19M6 11L12 17L18 11M12 17V3',
+up:'M5 11L12 4L19 11M12 4V20',
+down:'M5 13L12 20L19 13M12 20V4',
 multi:'M4 7V4H7M11 4H14M18 4H20V7M4 11V14M4 18V20H7M20 11V12M11 20H12M10 10L21 15L16 16L15 21Z',
 align:'M12 2V22M4 5H20V10H4ZM7 14H17V19H7Z',
 shuffle:'M3 6H6C11 6 13 18 18 18H21M18 15L21 18 18 21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M18 3L21 6 18 9',
@@ -271,10 +304,13 @@ const icon=k=>'<svg class="icon" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></s
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
 let colors,refs,index,initial,past,future,h,s,v,z=1,x=0,y=0,mode='pointer',drag
 const message=t=>$('status').textContent=t,clamp=n=>Math.max(0,Math.min(1,n))
-const ctx=document.createElement('canvas').getContext('2d')
+// Only IPC is needed from Tauri. Keep browser-only previews independent.
+const desktop=()=>window.__TAURI__?.core??window.__TAURI_INTERNALS__
+let ctx
 function normalize(c){
  if(/^#[0-9a-f]{8}$/i.test(c))return c.toUpperCase()
  if(!c||!CSS.supports('color',c)||/var\(|currentcolor|inherit/i.test(c))return
+ ctx??=document.createElement('canvas').getContext('2d')
  ctx.fillStyle=c
  if(/^#[\da-f]{6}$/i.test(ctx.fillStyle))return ctx.fillStyle.toUpperCase()
 }
@@ -347,7 +383,8 @@ const attr=(el,key,value)=>value==null?el.removeAttribute(key):el.setAttribute(k
 const matrixFor=p=>new DOMMatrix(edits[p.id]?.matrix)
 function hitPart(e,target=e.target){
  let hit
- for(const shape of shapes){
+ for(const id of stack){
+  const shape=parts[id].shape
   if(shape.placeholder)continue
   const {el,children,extra}=shape
   if(!children.length){
@@ -373,6 +410,7 @@ function hitPart(e,target=e.target){
 function initParts(svg,append=false){
  const menu=$('parts')
  if(!append){
+ stack=[];groupCopies=[]
  shapes=[];parts=[];edits={};chosen=[];gesture=null
  removed=new Set()
  $('measure').replaceChildren()
@@ -382,6 +420,8 @@ function initParts(svg,append=false){
  for(const el of svg.querySelectorAll(Object.keys(names).join(','))){
   if(el.closest('defs,clipPath,mask,pattern,marker,symbol'))continue
   const shape={el,children:[],extra:[],base:{}}
+  shape.parents=[]
+  for(let n=el.parentElement;n!==board.firstElementChild;n=n.parentElement)shape.parents.unshift(n)
   for(const key of ['transform','stroke','stroke-width','d'])shape.base[key]=el.getAttribute(key)
   shapes.push(shape)
   function add(label,node,commands){
@@ -391,6 +431,7 @@ function initParts(svg,append=false){
   }
   const label=names[el.localName]+' '+shapes.length
   shape.main=add(label,el)
+  stack.push(shape.main.id)
   if(el.localName==='path'){
    const paths=contours(shape.base.d||'')
    if(paths.length>1&&parts.length+paths.length<=6000)paths.forEach((commands,i)=>{
@@ -540,6 +581,7 @@ function showSelection(list){
 }
 function choose(list){
  chosen=list;gesture=null
+ renderLayers()
  showSelection(list)
  $('duplicate').disabled=!list.length
  $('parts').value=list.length?list.at(-1).id:''
@@ -701,20 +743,145 @@ function render(){
  const t=$(id).firstChild;t.style.left=p+'%';t.style.background=col
  }
  $('hex').value=hex.slice(1);$('opacity').value=a
+ for(const [original,copy] of groupCopies){
+  for(const key of ['fill','stroke'])attr(copy,key,original.getAttribute(key))
+ }
  paintParts();historyButtons()
+ renderLayers()
 }
 function historyButtons(){
  $('undo').disabled=!past.length;$('redo').disabled=!future.length
 }
-let layers=[]
-function snapshot(){return {data:JSON.stringify({colors,edits}),layers:layers.slice(),removed,selection:chosen.map(p=>p.id),index}}
+let layers=[],stack=[],groupCopies=[]
+// Stable part IDs stay in import order. SVG paints the stack from back to front.
+function applyStack(){
+ const root=board.firstElementChild,used=new Set()
+ for(const [,copy] of groupCopies)copy.remove()
+ groupCopies=[]
+ let previous=[],branch=[]
+ for(const id of stack){
+  const {el,parents,placeholder}=parts[id].shape
+  let common=0
+  while(common<parents.length&&parents[common]===previous[common])common++
+  branch.length=common
+  let parent=branch.at(-1)||root
+  for(const original of parents.slice(common)){
+   // Keep adjacent siblings in their group. Split only when another layer
+   // must be painted between them, preserving inherited styles and transforms.
+   let node=original
+   if(used.has(original)){
+    node=original.cloneNode(false)
+    node.removeAttribute('id')
+    groupCopies.push([original,node])
+   }
+   used.add(original)
+   parent.append(node)
+   branch.push(node)
+   parent=node
+  }
+  parent.append(placeholder||el)
+  previous=parents
+ }
+}
+const visibleStack=()=>stack.filter(id=>!parts[id].shape.placeholder)
+const selectedLayers=()=>new Set(chosen.map(p=>p.shape.main.id))
+function layerOrder(move,ids,selected){
+ const active=ids.filter(id=>selected.has(id)),rest=ids.filter(id=>!selected.has(id))
+ if(move==='front')return rest.concat(active)
+ if(move==='back')return active.concat(rest)
+ const next=ids.slice(),dir=move==='up'?1:-1
+ for(let i=dir>0?ids.length-2:1;i>=0&&i<ids.length;i-=dir){
+  if(selected.has(next[i])&&!selected.has(next[i+dir])){
+   ;[next[i],next[i+dir]]=[next[i+dir],next[i]]
+  }
+ }
+ return next
+}
+function commitOrder(ids){
+ let i=0
+ const next=stack.map(id=>parts[id].shape.placeholder?id:ids[i++])
+ if(next.every((id,j)=>id===stack[j]))return
+ record()
+ stack=next
+ applyStack()
+ paintParts()
+ choose(chosen)
+ historyButtons()
+ message('Katman sırası değiştirildi')
+}
+function moveLayer(move){
+ if(manipulation||!chosen.length)return
+ commitOrder(layerOrder(move,visibleStack(),selectedLayers()))
+}
+for(const button of $('layerMoves').children)button.onclick=()=>moveLayer(button.dataset.move)
+let draggedLayer=null
+function renderLayers(){
+ if($('layerPanel').hidden)return
+ const ids=visibleStack(),selected=selectedLayers()
+ $('layerCount').textContent=ids.length
+ $('layerHint').textContent=!ids.length?'Gösterilecek katman yok':chosen.some(p=>p.commands)?
+  'Alt yollar, ait oldukları yol ile birlikte taşınır.':'En üstteki katman en öndedir. Sıralamak için sürükleyin.'
+ for(const button of $('layerMoves').children){
+  button.disabled=layerOrder(button.dataset.move,ids,selected).every((id,i)=>id===ids[i])
+ }
+ const rows=ids.reverse().map((id,i)=>{
+  const p=parts[id],row=document.createElement('button'),chip=document.createElement('i'),rank=document.createElement('small')
+  const style=getComputedStyle(p.shape.el)
+  const color=style.fill==='none'?style.stroke:style.fill
+  if(color.startsWith('url('))chip.style.background='linear-gradient(135deg,#eee,#888)'
+  else chip.style.backgroundColor=color
+  row.dataset.part=id
+  row.classList.toggle('active',selected.has(id))
+  row.setAttribute('aria-pressed',String(selected.has(id)))
+  rank.textContent=ids.length-i
+  row.append(chip,p.label,rank)
+  row.onclick=e=>{
+   if(mode!=='pointer'&&mode!=='multi')tool('pointer')
+   pickPart(p,mode==='multi'||e.ctrlKey||e.metaKey||e.shiftKey)
+  }
+  row.draggable=true
+  row.ondragstart=e=>{
+   draggedLayer=id
+   e.dataTransfer.effectAllowed='move'
+   e.dataTransfer.setData('text/plain',p.label)
+  }
+  row.ondragend=()=>{draggedLayer=null;row.classList.remove('above','below')}
+  row.ondragleave=()=>row.classList.remove('above','below')
+  row.ondragover=e=>{
+   if(draggedLayer==null)return
+   e.preventDefault()
+   const r=row.getBoundingClientRect(),above=e.clientY<r.top+r.height/2
+   row.classList.toggle('above',above)
+   row.classList.toggle('below',!above)
+  }
+  row.ondrop=e=>{
+   e.preventDefault()
+   const source=draggedLayer
+   draggedLayer=null
+   row.classList.remove('above','below')
+   if(source==null||source===id||manipulation)return
+   const r=row.getBoundingClientRect()
+   if(!selected.has(source))choose([parts[source]])
+   const moving=selectedLayers()
+   if(moving.has(id))return
+   const rest=ids.filter(x=>!moving.has(x))
+   const position=rest.indexOf(id)+(e.clientY>=r.top+r.height/2?1:0)
+   rest.splice(position,0,...ids.filter(x=>moving.has(x)))
+   commitOrder(rest.reverse())
+  }
+  return row
+ })
+ $('layerList').replaceChildren(...rows)
+}
+function snapshot(){return {data:JSON.stringify({colors,edits}),layers:layers.slice(),stack,removed,selection:chosen.map(p=>p.id),index}}
 function record(){
  past.push(snapshot());if(past.length>100)past.shift();future=[];message('Değişiklik uygulandı')
 }
 function restore(from,to){
  if(!from.length)return
  to.push(snapshot())
- const state=from.pop(),structural=state.layers.length!==layers.length||state.removed!==removed
+ const state=from.pop(),reordered=state.stack!==stack
+ const structural=state.layers.length!==layers.length||state.removed!==removed
  if(structural){
   choose([])
   while(layers.length>state.layers.length)detachLayer()
@@ -724,8 +891,13 @@ function restore(from,to){
   index=state.index
  }
  ;({colors,edits}=JSON.parse(state.data))
+ if(reordered){
+  choose([])
+  stack=state.stack
+  applyStack()
+ }
  if(structural)rebuildSwatches()
- select(index);choose(structural?state.selection.map(id=>parts[id]):chosen);message('Çizim güncellendi')
+ select(index);choose(structural||reordered?state.selection.map(id=>parts[id]):chosen);message('Çizim güncellendi')
 }
 $('undo').onclick=()=>restore(past,future)
 $('redo').onclick=()=>restore(future,past)
@@ -756,7 +928,7 @@ $('hex').onchange=e=>setHex('#'+e.target.value)
 $('hex').onpaste=e=>{e.preventDefault();setHex('#'+e.clipboardData.getData('text').trim().replace('#',''))}
 $('opacity').onchange=e=>{record();colors[index].a=Math.round(100*clamp((Number(e.target.value)||0)/100));render()}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(colors[index].hex);message('Renk kodu kopyalandı')}catch{ $('hex').select() }}
-const sideTabs=[$('editTab'),$('historyTab')]
+const sideTabs=[$('editTab'),$('layerTab'),$('historyTab')]
 for(const tab of sideTabs){
  tab.onclick=()=>{
   for(const item of sideTabs){
@@ -766,12 +938,13 @@ for(const tab of sideTabs){
    item.tabIndex=active?0:-1
    $(item.getAttribute('aria-controls')).hidden=!active
   }
+  renderLayers()
   document.querySelector('aside').scrollTop=0
  }
  tab.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
   e.preventDefault()
-  const other=sideTabs.find(item=>item!==tab)
+  const other=sideTabs[(sideTabs.indexOf(tab)+(e.key==='ArrowRight'?1:-1)+sideTabs.length)%sideTabs.length]
   other.click();other.focus()
  }
 }
@@ -819,10 +992,10 @@ let previewId=0
 function updatePreview(){
  const id=++previewId,preview=$('livePixel')
  preview.hidden=true
- if(!window.__TAURI__||mode!=='pick')return
+ if(!desktop()||mode!=='pick')return
  async function tick(){
   if(id!==previewId)return
-  const pixel=await window.__TAURI__.core.invoke('cursor_pixel').catch(()=>null)
+  const pixel=await desktop().invoke('cursor_pixel').catch(()=>null)
   if(id!==previewId)return
   preview.hidden=pixel==null
   if(pixel!=null){
@@ -835,8 +1008,8 @@ function updatePreview(){
  tick()
 }
 renderRecent()
-if(window.__TAURI__){
- window.__TAURI__.core.invoke('picker_available').then(([primary,alternate])=>{
+if(desktop()){
+ desktop().invoke('picker_available').then(([primary,alternate])=>{
   $('pickerHint').textContent=(primary?'Alt+X':'Alt+X (paylaşımlı)')+(alternate?' veya Ctrl+Alt+X':'')+' · İmlecin altındaki rengi al'
  }).catch(()=>{$('pickerHint').textContent='Alt+X kullanılamıyor'})
 }
@@ -848,11 +1021,11 @@ function tool(id){
  outline()
  board.firstElementChild.style.cursor=area.style.cursor=id==='hand'?'grab':id==='pick'||id==='multi'?'crosshair':'default'
  if(id==='multi'){
-  $('editTab').click()
+  if($('layerPanel').hidden)$('editTab').click()
   message('Parçalara tıklayın veya çevrelerine bir kutu çizin')
   return
  }
- message(id==='hand'?'Tuvali sürükleyin':id==='pick'?(window.__TAURI__?'Ekrandan al · Alt+X':'Çizimden bir renk seçin'):'Çizimde bir parça seçin')
+ message(id==='hand'?'Tuvali sürükleyin':id==='pick'?(desktop()?'Ekrandan al · Alt+X':'Çizimden bir renk seçin'):'Çizimde bir parça seçin')
 }
 for(const id of ['pointer','multi','hand','pick'])$(id).onclick=()=>tool(id)
 function pickPaint(e){
@@ -1083,7 +1256,7 @@ function failed(name,reason){
  $('problem').firstElementChild.textContent=name+' açılamadı. '+reason
  $('problem').hidden=false
 }
-const readerURL=URL.createObjectURL(new Blob([document.getElementById('worker-code').textContent],{type:'text/javascript'}))
+let readerURL
 let reader
 function read(file){
  if(!file)return
@@ -1091,6 +1264,7 @@ function read(file){
  $('problem').hidden=true
  message('SVG okunuyor…')
  try{
+ readerURL??=URL.createObjectURL(new Blob([$('worker-code').textContent],{type:'text/javascript'}))
  const task=reader=new Worker(readerURL)
  task.onmessage=({data})=>{
  if(task!==reader)return
@@ -1184,7 +1358,8 @@ function selectionSvg(){
   }
  }
  scan(svg)
- for(const p of [...chosen].sort((a,b)=>a.id-b.id)){
+ const rank=new Map(stack.map((id,i)=>[id,i]))
+ for(const p of [...chosen].sort((a,b)=>rank.get(a.shape.main.id)-rank.get(b.shape.main.id)||a.id-b.id)){
   const {el,extra,children}=p.shape
   let parent=svg
   const chain=[]
@@ -1216,6 +1391,7 @@ function selectionSvg(){
 }
 // History stores a pristine template per paste, so edits to a copy never alter its source.
 function attachLayer(layer){
+ stack=stack.slice()
  const group=layer.template.cloneNode(true)
  const groups=colorGroups(group)
  const entry={...layer,group,shapeStart:shapes.length,partStart:parts.length,colorStart:refs.length}
@@ -1230,6 +1406,7 @@ function detachLayer(){
  const entry=layers.pop()
  entry.group.remove()
  shapes.length=entry.shapeStart
+ stack=stack.filter(id=>id<entry.partStart)
  for(const p of parts.splice(entry.partStart))if(p.commands)p.node.remove()
  refs.length=entry.colorStart
  initial=JSON.stringify(JSON.parse(initial).slice(0,entry.colorStart))
@@ -1305,11 +1482,11 @@ $('save').onclick=async()=>{
  const svg=board.firstElementChild.cloneNode(true);svg.removeAttribute('style')
  const a=document.createElement('a')
  const data=new XMLSerializer().serializeToString(svg)
- a.download=($('filename').value.trim().replace(/\.svg$/i,'')||'SVG Editor 3.0.0')+'.svg'
- if(window.__TAURI__){
+ a.download=($('filename').value.trim().replace(/\.svg$/i,'')||'SVG Editor')+'.svg'
+ if(desktop()){
  $('save').disabled=true
  try{
- const saved=await window.__TAURI__.core.invoke('save_svg',{name:a.download,svg:data})
+ const saved=await desktop().invoke('save_svg',{name:a.download,svg:data})
  message(saved?'SVG kaydedildi':'Kayıt iptal edildi')
  }catch(err){message('Kaydedilemedi: '+err)}
  finally{$('save').disabled=false}
@@ -1330,6 +1507,10 @@ document.onkeydown=e=>{if(board.hidden)return;
  }
  if(e.key==='Escape'){choose([]);return}
  if(typing(e.target)){if(e.key==='Enter')e.target.blur();return}
+ const move={PageUp:'up',PageDown:'down',Home:'front',End:'back'}[e.key]
+ if(move&&chosen.length&&!e.target.matches('input')&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+  e.preventDefault();moveLayer(move);return
+ }
  if(e.key==='Delete'&&chosen.length){
   e.preventDefault()
   if(!e.repeat)deleteSelection()
@@ -1343,7 +1524,6 @@ document.onkeydown=e=>{if(board.hidden)return;
  else if(['v','m','h','i'].includes(k)&&!e.target.matches('select'))tool({v:'pointer',m:'multi',h:'hand',i:'pick'}[k])
 }
 let built=[]
-showPalettes()
 $('choose').onclick=()=>$('openFile').click()
 let preferredZoom
 const prefs='astra.preferences.v1'
@@ -1352,10 +1532,11 @@ try{
  setSnap(state.snap===true)
  if(state.checks){board.classList.add("grid");$("grid").classList.add("active")}
  if(Number.isInteger(state.palette)&&state.palette>0&&state.palette<palettes.length){
- palettes.push(...palettes.splice(0,state.palette));showPalettes()
+ palettes.push(...palettes.splice(0,state.palette))
  }
  if(Number.isFinite(state.scale))preferredZoom=state.scale
 }catch{}
+showPalettes()
 function remember(){ preferredZoom=z
  const palette=(palettes.length-palettes.findIndex(p=>p[0]==='Gün batımı'))%palettes.length
  try{localStorage.setItem(prefs,JSON.stringify({checks:board.classList.contains('grid'),snap:$('snap').classList.contains('active'),palette,scale:z}))}catch{}

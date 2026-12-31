@@ -1,6 +1,22 @@
 #![windows_subsystem = "windows"]
 
-use tauri::{Manager, PhysicalPosition, PhysicalSize};
+use tauri::{PhysicalPosition, PhysicalSize};
+
+#[cfg(windows)]
+fn frame_size() -> (u32, u32) {
+    use windows_sys::Win32::{
+        Foundation::RECT,
+        UI::WindowsAndMessaging::{AdjustWindowRectEx, WS_OVERLAPPEDWINDOW},
+    };
+    let mut r = RECT::default();
+    unsafe { AdjustWindowRectEx(&mut r, WS_OVERLAPPEDWINDOW, 0, 0) };
+    ((r.right - r.left) as u32, (r.bottom - r.top) as u32)
+}
+
+#[cfg(not(windows))]
+fn frame_size() -> (u32, u32) {
+    (0, 0)
+}
 
 fn placement(
     left: i32,
@@ -129,8 +145,25 @@ fn start_picker(window: tauri::WebviewWindow, alternate: bool) -> bool {
 }
 
 #[tauri::command]
-fn picker_available(state: tauri::State<(bool, bool)>) -> (bool, bool) {
-    *state
+async fn picker_available(window: tauri::WebviewWindow) -> (bool, bool) {
+    // Register once, after the page can accept samples. Never block the window
+    // setup or register a second pair of hotkeys if the page reloads.
+    #[cfg(windows)]
+    {
+        static HOTKEYS: std::sync::OnceLock<(bool, bool)> = std::sync::OnceLock::new();
+        tauri::async_runtime::spawn_blocking(move || {
+            *HOTKEYS.get_or_init(|| {
+                (
+                    start_picker(window.clone(), false),
+                    start_picker(window, true),
+                )
+            })
+        })
+        .await
+        .unwrap_or_default()
+    }
+    #[cfg(not(windows))]
+    (false, false)
 }
 
 fn main() {
@@ -141,38 +174,35 @@ fn main() {
             cursor_pixel
         ])
         .setup(|app| {
-            let window = app.get_webview_window("main").unwrap();
-            #[cfg(windows)]
-            app.manage((
-                start_picker(window.clone(), false),
-                start_picker(window.clone(), true),
-            ));
-            #[cfg(not(windows))]
-            app.manage((false, false));
-            if let Some(monitor) = window.current_monitor()?.or(window.primary_monitor()?) {
+            // Create the native window at its final size before WebView2 starts.
+            let mut builder =
+                tauri::WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
+            if let Some(monitor) = app.primary_monitor()? {
                 let area = monitor.work_area();
-                let outer = window.outer_size()?;
-                let inner = window.inner_size()?;
+                let dpi = monitor.scale_factor();
                 let (position, size) = placement(
                     area.position.x,
                     area.position.y,
                     area.size.width,
                     area.size.height,
-                    (
-                        outer.width.saturating_sub(inner.width),
-                        outer.height.saturating_sub(inner.height),
-                    ),
+                    frame_size(),
                 );
-                window.set_size(size)?;
-                window.set_position(position)?;
+                let pos = position.to_logical::<f64>(dpi);
+                let size = size.to_logical::<f64>(dpi);
+                builder = builder
+                    .inner_size(size.width, size.height)
+                    .position(pos.x, pos.y);
             } else {
-                window.center()?;
+                builder = builder.center();
             }
-            window.show()?;
+            let window = builder.build()?;
+            if !window.is_visible()? {
+                window.show()?;
+            }
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("SVG Editor 3.0.0");
+        .expect("SVG Editor");
 }
 
 #[test]

@@ -1,0 +1,113 @@
+name: Publish Windows release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'ui/**'
+      - 'icons/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'tauri.conf.json'
+      - 'build.rs'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Choose the next release version
+        id: version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tags = @(git tag --list 'v*' --sort=-version:refname | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' })
+          if (git tag --points-at HEAD | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' }) {
+            Write-Host 'This commit is already tagged.'
+            exit 0
+          }
+          $project = cargo metadata --no-deps --locked --format-version 1 | ConvertFrom-Json
+          $version = [version]$project.packages[0].version
+          if ($tags.Count) {
+            $last = [version]$tags[0].Substring(1)
+            if ($last -ge $version) {
+              $version = [version]::new($last.Major, $last.Minor, $last.Build + 1)
+            }
+          }
+          "tag=v$version" >> $env:GITHUB_OUTPUT
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
+          "TAURI_CONFIG=$(@{version=$version.ToString()} | ConvertTo-Json -Compress)" >> $env:GITHUB_ENV
+      - uses: actions/cache@v4
+        if: steps.version.outputs.tag
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+          key: windows-rust-${{ hashFiles('Cargo.lock') }}
+      - name: Build and test
+        if: steps.version.outputs.tag
+        shell: pwsh
+        run: |
+          cargo build --release --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --release --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.55.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($test in Get-ChildItem tests -Filter '*.cjs') {
+            node $test.FullName
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Package SVG Editor.exe
+        if: steps.version.outputs.tag
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist
+          Copy-Item target/release/svg-editor.exe 'dist/SVG Editor.exe'
+          if ((Get-Item 'dist/SVG Editor.exe').VersionInfo.FileVersion -ne $env:APP_VERSION) {
+            throw 'EXE version does not match the release tag.'
+          }
+          Compress-Archive -LiteralPath 'dist/SVG Editor.exe' -DestinationPath dist/SVG-Editor.zip
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.tag
+        with:
+          name: windows-release
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: needs.build.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+          path: dist
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "SVG Editor $TAG" --generate-notes --latest \
+            --notes "Windows x64 · ZIP dosyasını çıkarıp **SVG Editor.exe** dosyasını açın. / Extract the ZIP and run **SVG Editor.exe**." \
+            "dist/SVG-Editor.zip" "dist/SVG Editor.exe#SVG Editor.exe"

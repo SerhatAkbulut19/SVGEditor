@@ -1,6 +1,8 @@
-# SVG Editor 3.0.0
+# SVG Editor
 
 [Türkçe](#türkçe) · [English](#english)
+
+[Windows x64 · İndir / Download ZIP](https://github.com/SerhatAkbulut19/SVGEditor/releases/latest/download/SVG-Editor.zip) · [GitHub Releases](https://github.com/SerhatAkbulut19/SVGEditor/releases)
 
 ![SVG Editor — Parça düzenleme / Editing a shape](docs/editor.png)
 
@@ -8,12 +10,20 @@
 
 SVG Editor, Windows'ta SVG çizimlerinin renklerini ve parçalarını düzenlemek için geliştirilmiş özgür ve açık kaynaklı bir masaüstü uygulamasıdır. Rust ve Tauri 2 ile çalışır. Arayüz Türkçedir.
 
+ZIP dosyasını çıkarıp **SVG Editor.exe** dosyasını açın. Windows'ta WebView2 Runtime gerekir.
+
 ### İlk çiziminizi düzenleyin
 
 1. **SVG aç** ile [örnek gün batımı çizimini](docs/sunset.svg) açın veya dosyayı tuvale sürükleyin.
 2. Güneşe tıklayın. **Düzenle** sekmesinden boyutunu, açısını ve konturunu değiştirin. Birden fazla parçayı seçmek için Ctrl tuşunu basılı tutarak tıklayın.
 3. **SVG renkleri** bölümünde değiştirmek istediğiniz rengi seçin. Örneğin laciverti değiştirirseniz dış halka ve alttaki dalga birlikte güncellenir. HEX kodu girebilir, opaklığı ayarlayabilir veya hazır bir palet uygulayabilirsiniz.
 4. **Dışa aktar** ile düzenlediğiniz çizimi SVG olarak kaydedin.
+
+### Katman sırası
+
+Sağdaki **Katmanlar** sekmesinde en üstteki parça en öndedir. Bir satırı sürükleyin veya **Öne al**, **Arkaya al**, **En öne** ve **En arkaya** düğmelerini kullanın. Ctrl ile birden fazla katmanı seçerek birlikte taşıyabilirsiniz. Birleşik yolun alt yolları tek katman olarak taşınır. Yeni sıralama, dışa aktardığınız SVG'de korunur.
+
+![Katmanlar / Layers](docs/layers.png)
 
 ### Çoklu seçim ve boyutlandırma
 
@@ -52,6 +62,12 @@ SVG Editor is a free and open source Windows desktop app for editing SVG shapes 
 3. Choose a swatch under **SVG renkleri** (SVG colors). Changing the navy swatch updates both the outer ring and the bottom wave. Enter a HEX value, adjust opacity or try a preset palette.
 4. Choose **Dışa aktar** (Export) to save the edited SVG.
 
+### Layer order
+
+Extract the Windows ZIP and run **SVG Editor.exe**. The app requires the WebView2 Runtime.
+
+The top row of **Katmanlar** (Layers) is the frontmost shape. Drag a row or use the four controls to move one step or directly to the front or back. Ctrl-click to move several layers together. Subpaths of a compound path move as one layer. The exported SVG preserves the stacking order.
+
 ### Select and resize multiple shapes
 
 Choose **Çoklu seçim** in the left toolbar or press **M**. Click shapes individually or draw a box around entire shapes. Hold Ctrl or Shift while drawing the box to add to your selection. Press **V** to return to the pointer.
@@ -83,6 +99,8 @@ Select the left eyedropper to preview the pixel under the cursor as a live HEX v
 | Ctrl+C / Ctrl+V | Parça kopyala / yapıştır | Copy / paste selection |
 | Ctrl+D | Seçimi çoğalt | Duplicate selection |
 | Del | Seçili parçaları veya alt yolları sil | Delete selected shapes or subpaths |
+| Page Up / Page Down | Bir sıra öne / arkaya al | Move forward / backward one layer |
+| Home / End | En öne / en arkaya al | Bring to front / send to back |
 | G | Manyetik kılavuzları aç / kapat | Toggle magnetic guides |
 | H | Tuvali kaydır | Pan the canvas |
 | I | Çizimden renk seç | Pick a color from the drawing |
@@ -99,7 +117,8 @@ On Windows, install Rust (MSVC), Visual Studio C++ Build Tools and the WebView2 
 git clone https://github.com/SerhatAkbulut19/SVGEditor.git
 cd SVGEditor
 cargo build --release --locked
-.\target\release\svg-editor.exe
+Copy-Item .\target\release\svg-editor.exe '.\SVG Editor.exe'
+& '.\SVG Editor.exe'
 ```
 
 ## Testler / Tests
@@ -112,7 +131,14 @@ npm install --no-save --no-package-lock playwright
 node tests/parts.cjs
 node tests/copy-snap.cjs
 node tests/selection.cjs
+node tests/layers.cjs
 ```
+
+## Otomatik yayın / Automatic releases
+
+GitHub Actions, `main` dalında uygulama kodu veya derleme ayarları değiştiğinde Windows sürümünü derler, test eder ve GitHub Releases üzerinden yayımlar. EXE adı sabittir. Sürüm numarası Git etiketinde ve EXE dosya özelliklerinde görünür.
+
+GitHub Actions builds, tests and publishes a Windows release when application code or build settings change on `main`. The version is the higher of the Cargo package version and the latest stable Git tag incremented by one patch. The ZIP contains **SVG Editor.exe**.
 
 ## Kullanılan kaynaklar / Credits
 
